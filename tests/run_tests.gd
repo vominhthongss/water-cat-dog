@@ -1199,7 +1199,7 @@ func _test_scene_lighting_models_and_match() -> void:
 		_assert(sk_names.size() == 3 and base_vc, "Skinned bot body has 3 surfaces; base color baked as GLB vertex colors")
 		var armor_si := sk_names.find(ProceduralModels.BOT_SURFACE_ARMOR)
 		var visor_si := sk_names.find(ProceduralModels.BOT_SURFACE_VISOR)
-		_assert(sk_mi.get_surface_override_material(armor_si) == test_rig["armor_mat"] and sk_mi.get_surface_override_material(visor_si) == test_rig["visor_mat"], "Skinned bot body keeps per-bot armor/visor materials for hit flash and AI visor cues")
+		_assert(sk_mi.get_surface_override_material(armor_si) == test_rig["armor_mat"] and sk_mi.get_surface_override_material(visor_si) == test_rig["visor_mat"], "Skinned bot body keeps per-bot armor/visor materials for hit flash and bot state visor cues")
 		_assert((test_rig["armor_mat"] as StandardMaterial3D).albedo_color != Color.WHITE, "Armor color comes from the GLB material")
 		_assert(t_root.find_children("*", "Area3D", true, false).size() == 5, "Bot rig keeps all 5 hitboxes on animated pivots")
 		test_rig["knee_l"].rotation.x = 0.6

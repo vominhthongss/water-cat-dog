@@ -8,7 +8,7 @@
 
 ## 1. Welcome to CS Cat Dog
 
-**CS Cat Dog** is a fast-paced, offline 3D tactical bot FPS built for both **Desktop** (mouse & keyboard) and **Mobile / Mobile Web** (multi-touch joycon). Choose your faction, pick one of 6 arenas, configure squad sizes up to **10v10**, master recoil and grenade throws, and outplay Utility-AI squads across 5-round matches.
+**CS Cat Dog** is a fast-paced, offline 3D tactical bot FPS built for both **Desktop** (mouse & keyboard) and **Mobile / Mobile Web** (multi-touch joycon). Choose your faction, pick one of 6 arenas, configure squad sizes up to **10v10**, master recoil and grenade throws, and outplay bot squads across 5-round matches.
 
 ---
 
@@ -25,7 +25,7 @@ Before pressing **DEPLOY MATCH**, customize your tactical scenario:
 3. **Faction**:
    - **Police Dogs (`CT`)**: Starts with the suppressed `M4A1-S` + `USP-S`.
    - **Robber Cats (`T`)**: Starts with the hard-hitting `AK-47` + `USP-S`.
-4. **Bot AI Tier**:
+4. **Bot Difficulty**:
    - **Recruit**: Forgiving reaction times (`0.58s`), lower accuracy, 90 HP.
    - **Tactical**: Balanced firefights (`0.34s`), cover usage, 100 HP.
    - **Elite**: Sharp reactions (`0.19s`), aggressive flanking, high headshot threat, 110 HP.

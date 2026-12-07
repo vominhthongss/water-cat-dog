@@ -31,7 +31,7 @@
 
 ## 2. Chạy Bộ Kiểm thử Tự động Headless
 
-Dự án tích hợp bộ kiểm thử headless (`tests/run_tests.gd`) gồm **344 assertions** bao phủ: đạn đạo, độ giật, tản đạn động, va chạm AABB, Bot Utility AI, song ngữ VI/EN, icon vũ khí, cấu hình AdMob & tài nguyên Store, toán học Joycon đa điểm, `Ctrl+Click` macOS, tự ngắm lại AWP, gồng ném lựu đạn, rơi/nhặt súng, Safe Area iOS, 6 bản đồ, phe phái 10v10, Đặt Bom C4, ngôi sao KillBadge, đếm ngược 3s, UI góc vuông 0px và Trình chỉnh sửa Joycon.
+Dự án tích hợp bộ kiểm thử headless (`tests/run_tests.gd`) gồm **344 assertions** bao phủ: đạn đạo, độ giật, tản đạn động, va chạm AABB, máy trạng thái bot, song ngữ VI/EN, icon vũ khí, cấu hình AdMob & tài nguyên Store, toán học Joycon đa điểm, `Ctrl+Click` macOS, tự ngắm lại AWP, gồng ném lựu đạn, rơi/nhặt súng, Safe Area iOS, 6 bản đồ, phe phái 10v10, Đặt Bom C4, ngôi sao KillBadge, đếm ngược 3s, UI góc vuông 0px và Trình chỉnh sửa Joycon.
 
 Lệnh chạy trên macOS:
 

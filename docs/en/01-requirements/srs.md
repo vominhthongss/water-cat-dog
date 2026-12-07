@@ -14,7 +14,7 @@
 This Software Requirements Specification (SRS) defines the functional requirements, non-functional requirements, external interfaces, and operational constraints for **CS Cat Dog**, a cross-platform 3D tactical first-person shooter (FPS) built on Godot 4.7.2. It serves as the single authoritative baseline for engineering, QA automation (`tests/run_tests.gd`), release engineering, and future feature development.
 
 ### 1.2 Scope
-CS Cat Dog delivers offline, single-player tactical team combat with Utility-AI allied and hostile bots across **6 procedurally themed 3D arenas** and **2 game modes** (Bomb Defusal and Team Battle), supporting up to **10v10** matches. All 3D geometry, weapon viewmodels, character rigs (CT Police Dogs & T Robber Cats), surface textures, weapon buy-menu thumbnails, and 22 core sound effects are procedurally generated at runtime, paired with 12 lightweight faction voice announcer clips.
+CS Cat Dog delivers offline, single-player tactical team combat with rule-based allied and hostile bots across **6 procedurally themed 3D arenas** and **2 game modes** (Bomb Defusal and Team Battle), supporting up to **10v10** matches. All 3D geometry, weapon viewmodels, character rigs (CT Police Dogs & T Robber Cats), surface textures, weapon buy-menu thumbnails, and 22 core sound effects are procedurally generated at runtime, paired with 12 lightweight faction voice announcer clips.
 
 Supported target platforms:
 - **Desktop**: macOS, Windows, Linux
@@ -47,7 +47,7 @@ Supported target platforms:
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
-CS Cat Dog is a standalone client application with zero game-server backend dependencies. All simulation, bot AI, rendering, procedural asset generation, audio synthesis, and local settings persistence run on-device. The sole external network integration is **Google AdMob** (Android/iOS only) via the Poing Studios AdMob plugin (`v5.1.0`) for opt-in Rewarded video ads, rate-limited Game Over Interstitials, and UMP/GDPR privacy consent.
+CS Cat Dog is a standalone client application with zero game-server backend dependencies. All simulation, bot logic, rendering, procedural asset generation, audio synthesis, and local settings persistence run on-device. The sole external network integration is **Google AdMob** (Android/iOS only) via the Poing Studios AdMob plugin (`v5.1.0`) for opt-in Rewarded video ads, rate-limited Game Over Interstitials, and UMP/GDPR privacy consent.
 
 ### 2.2 User Classes & Characteristics
 
@@ -105,8 +105,8 @@ CS Cat Dog is a standalone client application with zero game-server backend depe
 - **FR-15 (Economy Rules)**: Players start each match with `$3,500` (plus any queued next-match rewarded ad bonus, capped at `$16,000`). Eliminations grant weapon-specific kill rewards (`$100` AWP to `$1,500` Karambit); round ends grant `$3,250` on win or `$1,900` on loss.
 - **FR-16 (Buy Menu Validation)**: The Tactical Armory (`B` or HUD `BUY` button) shall validate funds, duplicate equipped weapons, max grenade capacities (`2` each), and Kevlar+Helmet upgrades (`$1,000` new, `$350` helmet/repair refill when armor `> 0`, blocked when full).
 
-### 3.4 Utility Bot AI
-- **FR-17 (Utility AI State Machine)**: Bots shall transition across `PATROL`, `INVESTIGATE`, `ENGAGE`, `TAKE_COVER`, `FLANK`, `RELOAD`, `BLINDED`, and `KO` based on HP, ammo, flashblind timer, LOS, sound memory window, cover availability, archetype (`ENTRY`, `ANCHOR`, `SNIPER`), and difficulty (`RECRUIT`, `TACTICAL`, `ELITE`).
+### 3.4 Bot Behavior
+- **FR-17 (Bot State Machine)**: Bots shall transition across `PATROL`, `INVESTIGATE`, `ENGAGE`, `TAKE_COVER`, `FLANK`, `RELOAD`, `BLINDED`, and `KO` based on HP, ammo, flashblind timer, LOS, sound memory window, cover availability, archetype (`ENTRY`, `ANCHOR`, `SNIPER`), and difficulty (`RECRUIT`, `TACTICAL`, `ELITE`).
 - **FR-18 (Bot Equipment & Team Coordination)**: Bots shall carry faction-appropriate weapons (`M4A1-S`/`P90`/`AWP` for CT; `AK-47`/`P90`/`AWP` for T), react to player footsteps within `12.0m`, and execute team-vs-team engagements as well as bomb site navigation.
 
 ### 3.5 Controls, HUD & Customization
@@ -130,7 +130,7 @@ CS Cat Dog is a standalone client application with zero game-server backend depe
 | **NFR-02** | **Footprint & Portability** | Zero third-party 3D model/texture packs; procedural geometry, textures, icons, and 22 WAV SFX synthesized in memory; only 12 small faction voice WAVs + 2 TTF fonts + baked store icons bundled. | Repository audit & Web export size check. |
 | **NFR-03** | **Mobile Ergonomics & Safe Area** | All screens (Title, HUD, Buy Menu, Pause, Game Over, TouchControls) must dynamically respect iOS/Android Display Safe Area insets (Dynamic Island & Home Indicator) across both Landscape Left and Landscape Right orientations. | Automated Safe Area assertions in `tests/run_tests.gd` (`1560×720` iPhone 15/16 Pro profile). |
 | **NFR-04** | **Lifecycle Resilience** | Backgrounding or focus loss during active combat must auto-pause and cancel grenade charges/virtual inputs; focus loss while Buy Menu is open (e.g., Rewarded Ad overlay) must preserve Buy Menu state. | Automated `NOTIFICATION_APPLICATION_PAUSED` / `FOCUS_OUT` tests. |
-| **NFR-05** | **Testability** | Core math, AI, economy, multi-touch math, iOS Safe Area, 6 maps, bomb defusal, kill streaks, sharp-corner UI, Joycon editor, and release asset compliance must pass headlessly in CI/local CLI (`344` assertions). | `Godot --headless --script res://tests/run_tests.gd` exit code `0`. |
+| **NFR-05** | **Testability** | Core math, bot logic, economy, multi-touch math, iOS Safe Area, 6 maps, bomb defusal, kill streaks, sharp-corner UI, Joycon editor, and release asset compliance must pass headlessly in CI/local CLI (`344` assertions). | `Godot --headless --script res://tests/run_tests.gd` exit code `0`. |
 | **NFR-06** | **Security & Privacy** | No PII transmitted by game code; local settings isolated to `user://settings.cfg`; `export_presets.cfg` declares accurate Apple App Privacy (`PrivacyInfo.xcprivacy`) and `ITSAppUsesNonExemptEncryption=false`; no `.env` secrets committed. | Automated release config assertions & store audit. |
 
 ---
@@ -142,6 +142,6 @@ CS Cat Dog is a standalone client application with zero game-server backend depe
 | **FR-01 – FR-07** (Match, Modes, 6 Maps, Bomb, Spectator) | `FpsGameController.gd`, `MapData.gd`, `ArenaBuilder.gd` | Sections 5, 6, 7, 8, 11 |
 | **FR-08 – FR-14** (Weapons, Ballistics, Grenades, Pickups, Streaks) | `GameTypes.gd`, `GameRules.gd`, `FpsGameController.gd`, `KillBadgeControl.gd`, `ProceduralModels.gd` | `_test_ak47_headshots`..`_test_segment_aabb`, AWP/Grenade/Pickup/Streak/Equip tests |
 | **FR-15 – FR-16** (Economy & Armory) | `GameRules.gd`, `FpsGameController.gd`, `GameUI.gd`, `WeaponIcons.gd` | `_test_buy_economy`, `_test_weapon_icons`, match buy tests |
-| **FR-17 – FR-18** (Utility Bot AI) | `GameRules.gd`, `FpsGameController.gd`, `MapData.gd` | `_test_bot_utility_ai`, squad spawning & freeze tests |
+| **FR-17 – FR-18** (Bot Behavior) | `GameRules.gd`, `FpsGameController.gd`, `MapData.gd` | `_test_bot_utility_ai`, squad spawning & freeze tests |
 | **FR-19 – FR-22** (Controls, Joycon Editor, Settings, i18n) | `TouchControls.gd`, `GameUI.gd`, `Localization.gd`, `FpsGameController.gd` | `_test_localization_vi_en`, `_test_touch_joycon_math_and_controls`, macOS Ctrl+Click, Sections 2, 10, 12, 13 |
 | **FR-23 – FR-25** (AdMob & Privacy) | `ad_manager.gd`, `app_info.gd`, `GameUI.gd`, `TacticalAudio.gd` | `_test_admob_and_release_config`, Rewarded & Interstitial tests |

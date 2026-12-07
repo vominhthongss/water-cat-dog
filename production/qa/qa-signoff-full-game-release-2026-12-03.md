@@ -8,7 +8,7 @@
 | Story | Type | Auto Test | Manual QA | Result |
 |-------|------|-----------|-----------|--------|
 | **S01 — Core Combat, Ballistics & Economy** | Logic | WAIVED (`qa.level: minimal`) | PASS (acceptance criteria walked) | PASS |
-| **S02 — Bot Utility AI & Match Loop** | Logic + Integration | WAIVED (`qa.level: minimal`) | PASS (acceptance criteria walked) | PASS |
+| **S02 — Bot Logic & Match Loop** | Logic + Integration | WAIVED (`qa.level: minimal`) | PASS (acceptance criteria walked) | PASS |
 | **S03 — Maps, Collision & World Rendering** | Integration | WAIVED (`qa.level: minimal`) | PASS (acceptance criteria walked) | PASS |
 | **S04 — Models & Bot Skins** | Visual/Feel | — | Tester báo PASS — thiếu retained screenshot tại `production/qa/evidence/s04-models-skins/` & chưa có Lead sign-off | NOT ASSESSED (thiếu evidence) |
 | **S05 — HUD, Menus & Touch Controls** | UI | — | Tester báo PASS — thiếu retained screenshot các màn hình tại `production/qa/evidence/s05-ui-touch/` | NOT ASSESSED (thiếu evidence) |
