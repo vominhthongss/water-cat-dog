@@ -37,6 +37,9 @@ var buy_menu_open: bool = false
 var _arena_node: Node3D = null
 var _colliders: Array[Dictionary] = []
 var _map_cover_spots: Array[Vector3] = []
+## Lưới A* cho bot tìm đường, dựng lại mỗi khi nạp map
+var _nav_grid: AStarGrid2D = null
+var _nav_half: float = 34.0
 var _map_bomb_sites: Array = []
 var _textures: Dictionary = {}
 var _elapsed: float = 0.0
@@ -303,6 +306,8 @@ func _load_map_geometry(map_id: String) -> void:
 		_arena_node = null
 	_arena_node = ArenaBuilder.build_arena(self, _textures, selected_map_id)
 	_build_ammo_station()
+	_nav_half = float(m["half_size"])
+	_nav_grid = GameRules.build_nav_grid(_colliders, _nav_half)
 
 func _build_ammo_station() -> void:
 	if _ammo_station_node != null and is_instance_valid(_ammo_station_node):
@@ -573,6 +578,16 @@ func _create_bot_entry(
 		"last_heard_pos": spawn_pos,
 		"time_since_heard": 99.0,
 		"strafe_phase": float(slot_index) * 1.4,
+		"flank_side": 1.0 if slot_index % 2 == 0 else -1.0,
+		"avoid_side": 1.0 if slot_index % 2 == 0 else -1.0,
+		"avoid_timer": 0.0,
+		"stuck_time": 0.0,
+		"nav_path": [],
+		"nav_idx": 0,
+		"nav_goal": Vector3(INF, 0.0, INF),
+		"nav_repath": float(slot_index % 5) * 0.07,
+		"aim_shots": 0,
+		"aim_target": "",
 		"walk_dist": 0.0,
 		"weapon_id": wid,
 		"laser": laser,
@@ -2825,15 +2840,60 @@ func _acquire_bot_target(bot: Dictionary, combat_mode: bool) -> Dictionary:
 			c2_id = String(other["id"])
 			c2_pos = opos
 
-	if not c1_id.is_empty():
+	if not c1_id.is_empty() and _bot_can_notice(bot, c1_id, c1_pos):
 		var eye1 := Vector3(c1_pos.x, c1_pos.y + 1.5, c1_pos.z)
 		if _has_line_of_sight(bot_eye, eye1) and not _smoke_blocks_sight(bot_eye, eye1):
 			return {"can_see": true, "target_id": c1_id, "target_pos": c1_pos, "dist": c1_dist}
-	if not c2_id.is_empty():
+	if not c2_id.is_empty() and _bot_can_notice(bot, c2_id, c2_pos):
 		var eye2 := Vector3(c2_pos.x, c2_pos.y + 1.5, c2_pos.z)
 		if _has_line_of_sight(bot_eye, eye2) and not _smoke_blocks_sight(bot_eye, eye2):
 			return {"can_see": true, "target_id": c2_id, "target_pos": c2_pos, "dist": c2_dist}
 	return {"can_see": false, "target_id": "", "target_pos": c1_pos if not c1_id.is_empty() else b_pos, "dist": c1_dist}
+
+## Bot không có mắt sau ót: chỉ để ý mục tiêu trong góc nhìn, sát bên, hoặc đang bám theo.
+func _bot_can_notice(bot: Dictionary, cand_id: String, cand_pos: Vector3) -> bool:
+	if String(bot.get("target_id", "")) == cand_id and bool(bot.get("cached_can_see", false)):
+		return true
+	return GameRules.is_in_view_cone(float(bot["yaw"]), bot["pos"], cand_pos, BOT_HALF_FOV, BOT_NEAR_SENSE_RADIUS)
+
+## Điểm kế tiếp bot nên đi tới trên đường A* để tới `goal`.
+func _bot_nav_waypoint(bot: Dictionary, goal: Vector3, dt: float) -> Vector3:
+	if _nav_grid == null:
+		return goal
+	var b_pos: Vector3 = bot["pos"]
+	if b_pos.y > 0.6:
+		# Đang đứng trên thùng/bục: lưới chỉ phủ mặt đất, đi thẳng
+		return goal
+	var repath: float = float(bot.get("nav_repath", 0.0)) - dt
+	var old_goal: Vector3 = bot.get("nav_goal", Vector3(INF, 0.0, INF))
+	var goal_moved: bool = Vector2(old_goal.x - goal.x, old_goal.z - goal.z).length() > BOT_NAV_GOAL_SLACK
+	if repath <= 0.0 or (goal_moved and repath < BOT_NAV_REPATH_TIME - 0.25):
+		bot["nav_path"] = GameRules.find_nav_path(_nav_grid, b_pos, goal, _nav_half)
+		bot["nav_idx"] = 0
+		bot["nav_goal"] = goal
+		repath = BOT_NAV_REPATH_TIME + randf() * 0.25
+	bot["nav_repath"] = repath
+	var path: Array = bot["nav_path"]
+	if path.is_empty():
+		return goal
+	var idx: int = mini(int(bot.get("nav_idx", 0)), path.size() - 1)
+	while idx < path.size() - 1:
+		var wp: Vector3 = path[idx]
+		if Vector2(wp.x - b_pos.x, wp.z - b_pos.z).length() >= BOT_NAV_REACH:
+			break
+		idx += 1
+	bot["nav_idx"] = idx
+	var last_wp: Vector3 = path[idx]
+	if idx == path.size() - 1 and Vector2(last_wp.x - b_pos.x, last_wp.z - b_pos.z).length() < BOT_NAV_REACH:
+		# Tới cuối đường rồi (đích có thể sát tường): đi thẳng tới đích
+		return goal
+	return last_wp
+
+func _probe_blocked(from_pt: Vector3, to_pt: Vector3) -> bool:
+	for box in _colliders:
+		if GameRules.intersect_segment_aabb(from_pt, to_pt, box) >= 0.0:
+			return true
+	return false
 
 func _update_bots(dt: float, combat_mode: bool, freeze_locked: bool = false) -> void:
 	var tuning: Dictionary = GameRules.get_difficulty_tuning(difficulty)
@@ -2942,11 +3002,13 @@ func _update_bots(dt: float, combat_mode: bool, freeze_locked: bool = false) -> 
 			can_see,
 			dist_to_target,
 			float(bot["time_since_heard"]),
-			not _map_cover_spots.is_empty(),
+			GameRules.has_cover_within(_map_cover_spots, b_pos, BOT_COVER_SEARCH_RADIUS),
 			bot["archetype"],
 			difficulty
 		)
 		bot["state"] = next_state
+		if next_state != GameTypes.BotAIState.ENGAGE:
+			bot["aim_shots"] = 0
 		if next_state == GameTypes.BotAIState.RELOAD and prev_state != GameTypes.BotAIState.RELOAD:
 			bot["reload_timer"] = 2.0
 
@@ -2975,6 +3037,8 @@ func _update_bots(dt: float, combat_mode: bool, freeze_locked: bool = false) -> 
 		var target_head_yaw: float = 0.0
 		var target_head_pitch: float = 0.0
 		var is_engaging_now: bool = false
+		var face_point := Vector3.ZERO
+		var has_face_point: bool = false
 		laser.visible = false
 
 		if freeze_locked:
@@ -3015,10 +3079,13 @@ func _update_bots(dt: float, combat_mode: bool, freeze_locked: bool = false) -> 
 			var c_timer: float = float(bot["cover_timer"]) - dt
 			if (c_timer <= 0.0 or prev_state != next_state) and not _map_cover_spots.is_empty():
 				var threat_eye := Vector3(target_pos.x, target_pos.y + 1.45, target_pos.z)
-				var best_spot: Vector3 = _map_cover_spots[0]
+				var best_spot: Vector3 = b_pos
 				var best_score: float = -1e9
 				for c in _map_cover_spots:
 					var d_bot: float = Vector2(c.x - b_pos.x, c.z - b_pos.z).length()
+					# Chỉ núp chỗ gần, không chạy băng ngang cả map giữa chỗ trống
+					if d_bot > BOT_COVER_SEARCH_RADIUS * 1.25:
+						continue
 					var blocked: bool = not _has_line_of_sight(Vector3(c.x, c.y + 1.4, c.z), threat_eye)
 					var score: float = (30.0 if blocked else 0.0) - d_bot
 					if score > best_score:
@@ -3058,10 +3125,21 @@ func _update_bots(dt: float, combat_mode: bool, freeze_locked: bool = false) -> 
 				has_target = true
 		elif next_state == GameTypes.BotAIState.INVESTIGATE or next_state == GameTypes.BotAIState.FLANK:
 			bot["reaction_timer"] = 0.0
-			move_target = bot["last_heard_pos"]
-			if next_state == GameTypes.BotAIState.FLANK and bot["archetype"] == GameTypes.BotArchetype.ENTRY:
-				move_target.x += 7.0 if b_pos.x > 0.0 else -7.0
+			var heard_pos: Vector3 = bot["last_heard_pos"]
+			move_target = heard_pos
+			if next_state == GameTypes.BotAIState.FLANK:
+				var f_side: float = float(bot.get("flank_side", 1.0))
+				if bot["archetype"] == GameTypes.BotArchetype.ENTRY:
+					# Vòng sang hông mục tiêu thay vì lao thẳng vô mặt
+					move_target = GameRules.compute_flank_point(b_pos, heard_pos, f_side, 7.0)
+				elif bot["archetype"] == GameTypes.BotArchetype.SNIPER:
+					# Bắn tỉa bị áp sát thì lùi ra giãn khoảng cách
+					move_target = GameRules.compute_sniper_fallback_point(b_pos, heard_pos, f_side)
 			has_target = true
+			if float(bot["time_since_heard"]) < BOT_ALERT_FACE_TIME:
+				# Vừa nghe tiếng súng / bị bắn: quay mặt về phía đó trong lúc di chuyển
+				face_point = heard_pos
+				has_face_point = true
 			target_head_yaw = sin(_elapsed * 2.1 + anim_phase) * 0.28
 		else:
 			bot["reaction_timer"] = 0.0
@@ -3077,32 +3155,50 @@ func _update_bots(dt: float, combat_mode: bool, freeze_locked: bool = false) -> 
 				move_speed *= 0.82
 			target_head_yaw = sin(_elapsed * 1.45 + anim_phase) * 0.30
 
+		var avoid_timer: float = maxf(0.0, float(bot.get("avoid_timer", 0.0)) - dt)
+		var goal_dist: float = 0.0
 		if has_target and not freeze_locked:
-			var dx: float = move_target.x - b_pos.x
-			var dz: float = move_target.z - b_pos.z
-			var dist: float = Vector2(dx, dz).length()
-			if dist > 0.4:
+			goal_dist = Vector2(move_target.x - b_pos.x, move_target.z - b_pos.z).length()
+			if goal_dist > 0.4:
+				# Đi theo đường A* thay vì đâm thẳng vô tường
+				var steer_to: Vector3 = _bot_nav_waypoint(bot, move_target, dt)
+				var dx: float = steer_to.x - b_pos.x
+				var dz: float = steer_to.z - b_pos.z
+				var dist: float = maxf(0.001, Vector2(dx, dz).length())
 				var dir_x: float = dx / dist
 				var dir_z: float = dz / dist
-				var probe := Vector3(b_pos.x + dir_x * 1.3, b_pos.y + 0.9, b_pos.z + dir_z * 1.3)
 				var start_probe := Vector3(b_pos.x, b_pos.y + 0.9, b_pos.z)
-				for box in _colliders:
-					if GameRules.intersect_segment_aabb(start_probe, probe, box) >= 0.0:
-						var side: float = 1.0 if float(bot["strafe_phase"]) >= 0.0 else -1.0
-						var rx: float = -dir_z * side
-						var rz: float = dir_x * side
-						dir_x = dir_x * 0.35 + rx * 0.85
-						dir_z = dir_z * 0.35 + rz * 0.85
-						var n: float = maxf(0.001, Vector2(dir_x, dir_z).length())
-						dir_x /= n
-						dir_z /= n
-						break
+				var probe := Vector3(b_pos.x + dir_x * 1.3, b_pos.y + 0.9, b_pos.z + dir_z * 1.3)
+				if _probe_blocked(start_probe, probe):
+					# Né vật cản: chọn phía còn trống, giữ phía đã chọn một lúc cho khỏi giật qua lại
+					var side: float = float(bot.get("avoid_side", 1.0))
+					if avoid_timer <= 0.0:
+						var side_probe := Vector3(b_pos.x - dir_z * side * 1.3, b_pos.y + 0.9, b_pos.z + dir_x * side * 1.3)
+						var other_probe := Vector3(b_pos.x + dir_z * side * 1.3, b_pos.y + 0.9, b_pos.z - dir_x * side * 1.3)
+						if _probe_blocked(start_probe, side_probe) and not _probe_blocked(start_probe, other_probe):
+							side = -side
+						bot["avoid_side"] = side
+						avoid_timer = 0.6
+					var rx: float = -dir_z * side
+					var rz: float = dir_x * side
+					dir_x = dir_x * 0.35 + rx * 0.85
+					dir_z = dir_z * 0.35 + rz * 0.85
+					var n: float = maxf(0.001, Vector2(dir_x, dir_z).length())
+					dir_x /= n
+					dir_z /= n
 				b_vel.x = lerpf(b_vel.x, dir_x * move_speed, 1.0 - exp(-8.0 * dt))
 				b_vel.z = lerpf(b_vel.z, dir_z * move_speed, 1.0 - exp(-8.0 * dt))
-				bot["yaw"] = lerp_angle(float(bot["yaw"]), atan2(dir_x, dir_z), 1.0 - exp(-8.0 * dt))
+				var want_yaw: float = atan2(dir_x, dir_z)
+				if has_face_point:
+					want_yaw = atan2(face_point.x - b_pos.x, face_point.z - b_pos.z)
+				bot["yaw"] = lerp_angle(float(bot["yaw"]), want_yaw, 1.0 - exp(-8.0 * dt))
 			else:
 				b_vel.x *= 0.8
 				b_vel.z *= 0.8
+				if has_face_point:
+					bot["yaw"] = lerp_angle(float(bot["yaw"]), atan2(face_point.x - b_pos.x, face_point.z - b_pos.z), 1.0 - exp(-8.0 * dt))
+		bot["avoid_timer"] = avoid_timer
+		var pos_before_move: Vector3 = b_pos
 
 		# Né đạn: bị bắn trúng hoặc đang đọ súng thì có lúc ngồi thụp hoặc nhảy lên.
 		var b_grounded: bool = b_pos.y <= GameRules.get_support_floor_y(b_pos.x, b_pos.z, b_pos.y, 0.45, _colliders) + 0.02
@@ -3146,6 +3242,20 @@ func _update_bots(dt: float, combat_mode: bool, freeze_locked: bool = false) -> 
 
 		bot["pos"] = b_pos
 		bot["vel"] = b_vel
+
+		# Kẹt: muốn đi mà gần như đứng yên gần 1 giây thì tìm đường lại và đổi phía né
+		var stuck_time: float = float(bot.get("stuck_time", 0.0))
+		var moved: float = Vector2(b_pos.x - pos_before_move.x, b_pos.z - pos_before_move.z).length()
+		if has_target and not freeze_locked and goal_dist > 1.0 and moved < move_speed * dt * 0.15:
+			stuck_time += dt
+			if stuck_time > 0.8:
+				stuck_time = 0.0
+				bot["nav_repath"] = 0.0
+				bot["avoid_side"] = -float(bot.get("avoid_side", 1.0))
+				bot["avoid_timer"] = 0.6
+		else:
+			stuck_time = 0.0
+		bot["stuck_time"] = stuck_time
 
 		# === SMOOTH MULTI-JOINT HUMANOID / DOG / CAT ANIMATION ===
 		var aim_yaw: float = float(bot["yaw"])
@@ -3284,6 +3394,17 @@ static func bot_crouch_leg_ik(drop: float) -> Vector2:
 	var phi: float = atan2(-BOT_FOOT_FWD, d)
 	return Vector2(phi - alpha, PI - inner)
 const BOT_FIRE_FACING_TOLERANCE: float = 0.14
+## Nửa góc nhìn của bot (~110° tổng) và bán kính "cảm thấy" mục tiêu sát bên dù không nhìn
+const BOT_HALF_FOV: float = 0.96
+const BOT_NEAR_SENSE_RADIUS: float = 3.0
+## Chỉ núp ở chỗ trong bán kính này
+const BOT_COVER_SEARCH_RADIUS: float = 12.0
+## Tìm đường: chu kỳ tính lại, khoảng tới coi như tới điểm mốc, độ dời đích mới cần tính lại
+const BOT_NAV_REPATH_TIME: float = 0.7
+const BOT_NAV_REACH: float = 0.7
+const BOT_NAV_GOAL_SLACK: float = 1.5
+## Bao lâu sau khi nghe tiếng súng / bị bắn thì bot còn quay mặt về hướng đó
+const BOT_ALERT_FACE_TIME: float = 1.5
 
 func _fire_bot_weapon(bot: Dictionary, target_id: String, target_pos: Vector3, aim_error_rad: float, headshot_chance: float) -> void:
 	var wid: String = String(bot["weapon_id"])
@@ -3300,11 +3421,34 @@ func _fire_bot_weapon(bot: Dictionary, target_id: String, target_pos: Vector3, a
 		_audio().play_gunshot(wid, atten * 0.58)
 
 	var target_center := Vector3(target_pos.x, target_pos.y + 1.38, target_pos.z)
+
+	# Độ lệch: mục tiêu chạy càng nhanh càng khó trúng, mấy phát đầu dễ hụt
+	var target_speed: float = 0.0
+	if target_id == "__PLAYER__":
+		target_speed = Vector2(player_vel.x, player_vel.z).length()
+	else:
+		var tb_aim: Dictionary = _bots_by_id.get(target_id, {})
+		if not tb_aim.is_empty():
+			var tv: Vector3 = tb_aim["vel"]
+			target_speed = Vector2(tv.x, tv.z).length()
+	if String(bot.get("aim_target", "")) != target_id:
+		bot["aim_target"] = target_id
+		bot["aim_shots"] = 0
+	var shots_on_target: int = int(bot.get("aim_shots", 0))
+	bot["aim_shots"] = shots_on_target + 1
+	var aim_err: float = GameRules.compute_bot_aim_error(
+		aim_error_rad,
+		muzzle_pos.distance_to(target_center),
+		target_speed,
+		shots_on_target,
+		bot["archetype"] == GameTypes.BotArchetype.SNIPER
+	)
+
 	var dir: Vector3 = (target_center - muzzle_pos).normalized()
 	dir += Vector3(
-		randf_range(-aim_error_rad, aim_error_rad),
-		randf_range(-aim_error_rad, aim_error_rad),
-		randf_range(-aim_error_rad, aim_error_rad)
+		randf_range(-aim_err, aim_err),
+		randf_range(-aim_err, aim_err),
+		randf_range(-aim_err, aim_err)
 	)
 	dir = dir.normalized()
 

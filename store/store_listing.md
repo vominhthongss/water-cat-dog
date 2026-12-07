@@ -22,7 +22,7 @@ Tạo lại toàn bộ bộ icon (chụp model 3D Súng Xịt, cần màn hình 
 **Tên (≤ 30 ký tự, dùng thống nhất cho tất cả ngôn ngữ):** Water Cat Dog
 
 **Mô tả ngắn (≤ 80 ký tự):**
-Chó đại chiến mèo bằng súng nước 3D! Đấu Bot AI, bong bóng nước, chơi offline.
+Chó đại chiến mèo bằng súng nước 3D! Đấu bot, bong bóng nước, chơi offline.
 
 **Mô tả đầy đủ:**
 Phe Chó và phe Mèo đại chiến bằng súng nước trong **Water Cat Dog**!
@@ -31,7 +31,7 @@ Phe Chó và phe Mèo đại chiến bằng súng nước trong **Water Cat Dog*
 • Bong Bóng Nước, Bong Bóng Choáng và Bong Bóng Khói (giữ để ném xa)
 • Chế độ Bình Tưới Khổng Lồ: phe mèo đặt bình tưới, phe chó phải khóa lại kịp giờ
 • 6 bản đồ: Sân Sau Nhà, Công Viên Nước, Nhà Bếp, Phòng Chủ, Phòng Tắm, Gara Ban Đêm
-• Bot AI 3 cấp độ biết đi tuần, bọc sườn, ẩn nấp và bị choáng khi dính bong bóng
+• Bot 3 cấp độ biết đi tuần, bọc sườn, ẩn nấp và bị choáng khi dính bong bóng
 • Hỗ trợ 9 ngôn ngữ: Tiếng Việt, English, 日本語, 繁體中文, 简体中文, 한국어, ไทย, Français, Deutsch, chuyển đổi tức thì
 
 **Từ khóa (Google Play):** súng nước, chó mèo, bắn súng, đấu bot, offline, 3d, water gun, cat, dog
@@ -87,7 +87,7 @@ trên đã đạt quy tắc này.
 Nếu Google hỏi lại vì thấy hình chó mèo hoạt hình, trả lời (Policy status → Appeal / phản hồi email):
 
 > Water Cat Dog is designed for teens and adults (13+). It is a tactical team shooter with water guns,
-> AI bots that flank and take cover, 7 weapon types, throwable water balloons and objective-based
+> computer-controlled bots that flank and take cover, 7 weapon types, throwable water balloons and objective-based
 > modes. The store listing makes no reference to children, the target audience in Play Console
 > excludes every age group under 13, the app has no accounts or chat, and the ad content rating is
 > capped at T (Teen). The cartoon animal theme is a stylistic choice for a competitive shooter, not

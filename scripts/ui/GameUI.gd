@@ -1077,7 +1077,7 @@ func _build_title_screen() -> void:
 		team_row.add_child(tbtn)
 		_team_buttons[tv] = tbtn
 
-	# 4. Bot AI Tier row
+	# 4. Bot difficulty row
 	var diff_row := HBoxContainer.new()
 	diff_row.add_theme_constant_override("separation", 6)
 	setup_v.add_child(diff_row)

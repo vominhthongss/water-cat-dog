@@ -46,7 +46,7 @@ const TOUCH_CONTROL_IDS: Array[String] = [
 const STRINGS: Dictionary = {
 	"en": {
 		"title_sub": "BACKYARD WATER WAR // CATS VS DOGS",
-		"bot_ai_tier": "BOT AI TIER",
+		"bot_ai_tier": "BOT DIFFICULTY",
 		"diff_recruit": "RECRUIT",
 		"diff_tactical": "TACTICAL",
 		"diff_elite": "ELITE",
@@ -266,7 +266,7 @@ const STRINGS: Dictionary = {
 	},
 	"vi": {
 		"title_sub": "CHIẾN TRANH SÚNG NƯỚC // CHÓ ĐẠI CHIẾN MÈO",
-		"bot_ai_tier": "ĐỘ KHÓ BOT AI",
+		"bot_ai_tier": "ĐỘ KHÓ BOT",
 		"diff_recruit": "TÂN BINH",
 		"diff_tactical": "CHIẾN THUẬT",
 		"diff_elite": "TINH NHUỆ",
@@ -486,7 +486,7 @@ const STRINGS: Dictionary = {
 	},
 	"ja": {
 		"title_sub": "裏庭ウォーターウォー // イヌ VS ネコ",
-		"bot_ai_tier": "ボットAIレベル",
+		"bot_ai_tier": "ボットの難易度",
 		"diff_recruit": "新兵",
 		"diff_tactical": "戦術",
 		"diff_elite": "精鋭",
@@ -706,7 +706,7 @@ const STRINGS: Dictionary = {
 	},
 	"zh_TW": {
 		"title_sub": "後院水槍大戰 // 狗狗 VS 貓咪",
-		"bot_ai_tier": "機器人AI等級",
+		"bot_ai_tier": "機器人難度",
 		"diff_recruit": "新兵",
 		"diff_tactical": "戰術",
 		"diff_elite": "精英",
@@ -926,7 +926,7 @@ const STRINGS: Dictionary = {
 	},
 	"zh_CN": {
 		"title_sub": "后院水枪大战 // 狗狗 VS 猫咪",
-		"bot_ai_tier": "机器人AI等级",
+		"bot_ai_tier": "机器人难度",
 		"diff_recruit": "新兵",
 		"diff_tactical": "战术",
 		"diff_elite": "精英",
@@ -1146,7 +1146,7 @@ const STRINGS: Dictionary = {
 	},
 	"ko": {
 		"title_sub": "뒷마당 물총 전쟁 // 강아지 VS 고양이",
-		"bot_ai_tier": "봇 AI 난이도",
+		"bot_ai_tier": "봇 난이도",
 		"diff_recruit": "신병",
 		"diff_tactical": "전술",
 		"diff_elite": "정예",
@@ -1366,7 +1366,7 @@ const STRINGS: Dictionary = {
 	},
 	"th": {
 		"title_sub": "สงครามปืนฉีดน้ำหลังบ้าน // หมา VS แมว",
-		"bot_ai_tier": "ระดับ AI บอท",
+		"bot_ai_tier": "ระดับความยากบอท",
 		"diff_recruit": "มือใหม่",
 		"diff_tactical": "ยุทธวิธี",
 		"diff_elite": "ระดับสูง",
@@ -1586,7 +1586,7 @@ const STRINGS: Dictionary = {
 	},
 	"fr": {
 		"title_sub": "GUERRE D'EAU AU JARDIN // CHATS CONTRE CHIENS",
-		"bot_ai_tier": "NIVEAU IA DES BOTS",
+		"bot_ai_tier": "NIVEAU DES BOTS",
 		"diff_recruit": "RECRUE",
 		"diff_tactical": "TACTIQUE",
 		"diff_elite": "ÉLITE",
@@ -1806,7 +1806,7 @@ const STRINGS: Dictionary = {
 	},
 	"de": {
 		"title_sub": "WASSERSCHLACHT IM GARTEN // KATZEN GEGEN HUNDE",
-		"bot_ai_tier": "BOT-KI-STUFE",
+		"bot_ai_tier": "BOT-STUFE",
 		"diff_recruit": "REKRUT",
 		"diff_tactical": "TAKTISCH",
 		"diff_elite": "ELITE",

@@ -35,7 +35,7 @@ Quy tắc: tên mới do Thông đặt, phải hỏi Thông trước.
 
 ## 4. Bong bóng khói (món mới)
 - Đám bọt che tầm nhìn vài giây.
-- Bot AI không nhìn xuyên qua được.
+- Bot không nhìn xuyên qua được.
 - Thêm vào shop mua đồ.
 
 ## 5. Map (giữ nguyên bố cục, chỉ thay vỏ và đồ vật)
