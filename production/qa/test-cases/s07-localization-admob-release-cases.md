@@ -93,7 +93,7 @@
   - Có quyền truy cập bản build và các tệp cấu hình nguồn (`project.godot`, `scripts/util/app_info.gd`, `scripts/autoload/ad_manager.gd`, `export_presets.cfg`).
 - **Steps:**
   1. Kiểm tra thông tin phiên bản hiển thị trong game (Main Menu / About / Settings nếu có) khớp với `AppInfo.version()` (`1.0.0`) và tên game `Water Cat Dog`.
-  2. Kiểm tra liên kết chính sách quyền riêng tư (`AppInfo.privacy_url()` -> `https://donutbitestudio.github.io/water-cat-dog/policy.html`) trong UI (nếu có nút Privacy) mở đúng URL hoặc không bị lỗi chuỗi rỗng.
+  2. Kiểm tra liên kết chính sách quyền riêng tư (`AppInfo.privacy_url()` -> `https://donutbitestudio.com/water-cat-dog/policy.html`) trong UI (nếu có nút Privacy) mở đúng URL hoặc không bị lỗi chuỗi rỗng.
   3. Đối chiếu `export_presets.cfg` và `project.godot`: xác nhận tên ứng dụng, version `1.0.0`, mã gói (package name / bundle identifier), quyền `NSUserTrackingUsageDescription` (iOS ATT) và cờ `FORCE_TEST_IDS = false` trong `ad_manager.gd` để bản Release tự dùng `PROD_IDS`.
   4. Xác nhận `PROD_IDS` trong `ad_manager.gd` là Ad Unit ID thật (không phải ID test `3940256099942544`) và `MAX_AD_CONTENT_RATING = "T"`.
 - **Expected Result:**

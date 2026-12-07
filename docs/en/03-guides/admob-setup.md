@@ -71,12 +71,12 @@ Additional safety behaviors implemented in `scripts/autoload/ad_manager.gd`:
 
 ## 4. Privacy Policy, GDPR/UMP, ATT & `app-ads.txt`
 
-1. **`app-ads.txt`**: Host `store/app-ads.txt` at your developer domain root (`https://donutbitestudio.github.io/app-ads.txt`):
+1. **`app-ads.txt`**: Host `store/app-ads.txt` at your developer domain root (`https://donutbitestudio.com/app-ads.txt`):
    ```text
    google.com, pub-4353954491556133, DIRECT, f08c47fec0942fa0
    ```
    _(Replace the publisher ID if publishing under a different AdMob account.)_
-2. **Privacy Policy Page**: Publish the policy based on `store/privacy_policy_template.md` at `https://donutbitestudio.github.io/water-cat-dog/policy.html` (or update `[app_info]` in `project.godot`).
+2. **Privacy Policy Page**: Publish the policy based on `store/privacy_policy_template.md` at `https://donutbitestudio.com/water-cat-dog/policy.html` (or update `[app_info]` in `project.godot`).
 3. **AdMob Privacy & Messaging**:
    - In **AdMob → Privacy & messaging**, create and **Publish** a **European regulations (GDPR)** message for both Android and iOS apps.
    - Create and **Publish** an **IDFA explainer (ATT)** message for the iOS app. (`export_presets.cfg` already provides bilingual `NSUserTrackingUsageDescription` and `PrivacyInfo.xcprivacy` data declarations.)

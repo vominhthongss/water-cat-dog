@@ -29,11 +29,11 @@ Trước khi đóng gói bất kỳ bản phát hành nào:
 - [ ] Điền **App ID** Android & iOS thật (có dấu `~`) vào `project.godot` mục `[admob]`.
 - [ ] Điền **4 Ad Unit ID** thật (có dấu `/`, `interstitial` & `rewarded`) vào `PROD_IDS` trong `scripts/autoload/ad_manager.gd`.
 - [ ] Xác nhận `const FORCE_TEST_IDS: bool = false` trong `scripts/autoload/ad_manager.gd`.
-- [ ] Xác nhận `https://donutbitestudio.github.io/app-ads.txt` công khai dòng:
+- [ ] Xác nhận `https://donutbitestudio.com/app-ads.txt` công khai dòng:
   ```text
   google.com, pub-4353954491556133, DIRECT, f08c47fec0942fa0
   ```
-- [ ] Xác nhận trang Chính sách bảo mật tại `https://donutbitestudio.github.io/water-cat-dog/policy.html` truy cập được (mẫu trong `store/privacy_policy_template.md`).
+- [ ] Xác nhận trang Chính sách bảo mật tại `https://donutbitestudio.com/water-cat-dog/policy.html` truy cập được (mẫu trong `store/privacy_policy_template.md`).
 - [ ] Xác nhận thông điệp **GDPR** (Android + iOS) và **IDFA explainer** (iOS) đã được **Publish** trong **AdMob → Privacy & messaging**.
 
 ---

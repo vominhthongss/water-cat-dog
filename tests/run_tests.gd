@@ -85,7 +85,7 @@ func _test_horizontal_collision() -> void:
 		"max_x": 4.0,
 		"min_y": 0.0,
 		"max_y": 3.0,
-		"min_z": -2.0,
+		"min_z": - 2.0,
 		"max_z": 2.0,
 		"material_type": "concrete",
 		"penetrable": false,
@@ -96,7 +96,7 @@ func _test_horizontal_collision() -> void:
 func _test_segment_aabb() -> void:
 	var crate := {
 		"id": "crate",
-		"min_x": -1.0,
+		"min_x": - 1.0,
 		"max_x": 1.0,
 		"min_y": 0.0,
 		"max_y": 2.0,
@@ -236,9 +236,9 @@ func _test_weapon_icons() -> void:
 
 func _test_admob_and_release_config() -> void:
 	_assert(AppInfo.developer() == "donutbitestudio", "AppInfo reads developer from project.godot")
-	_assert(AppInfo.website() == "https://donutbitestudio.github.io", "AppInfo reads website from project.godot")
-	_assert(AppInfo.privacy_url() == "https://donutbitestudio.github.io/water-cat-dog/policy.html?lang=" + Localization.get_language(), "AppInfo builds privacy URL with ?lang=")
-	_assert(AppInfo.support_url() == "https://donutbitestudio.github.io/water-cat-dog/?lang=" + Localization.get_language(), "AppInfo builds support URL with ?lang=")
+	_assert(AppInfo.website() == "https://donutbitestudio.com", "AppInfo reads website from project.godot")
+	_assert(AppInfo.privacy_url() == "https://donutbitestudio.com/water-cat-dog/policy.html?lang=" + Localization.get_language(), "AppInfo builds privacy URL with ?lang=")
+	_assert(AppInfo.support_url() == "https://donutbitestudio.com/water-cat-dog/?lang=" + Localization.get_language(), "AppInfo builds support URL with ?lang=")
 	_assert(AppInfo.version() == "1.0.0", "AppInfo reads app version")
 
 	_assert(AdManagerNode.PROD_IDS.has("Android") and AdManagerNode.PROD_IDS.has("iOS"), "ad_manager defines Android & iOS PROD_IDS")
@@ -1403,11 +1403,11 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 	main_node.add_child(prig["root"])
 	var rest_low: float = _lowest_y_under(prig["foot_l"])
 	var ik: Vector2 = FpsGameController.bot_crouch_leg_ik(FpsGameController.BOT_CROUCH_DROP)
-	prig["body_pivot"].position.y = -FpsGameController.BOT_CROUCH_DROP
+	prig["body_pivot"].position.y = - FpsGameController.BOT_CROUCH_DROP
 	for k in ["l", "r"]:
 		prig["leg_" + k].rotation.x = ik.x
 		prig["knee_" + k].rotation.x = ik.y
-		prig["foot_" + k].rotation.x = -(ik.x + ik.y)
+		prig["foot_" + k].rotation.x = - (ik.x + ik.y)
 	var crouch_low: float = minf(_lowest_y_under(prig["foot_l"]), _lowest_y_under(prig["foot_r"]))
 	_assert(crouch_low >= rest_low - 0.02 and crouch_low <= rest_low + 0.04, "Crouching bot feet stay on the floor (%.3f vs %.3f)" % [crouch_low, rest_low])
 	_assert(ik.x < -0.3 and ik.y > 0.6, "Crouch IK pushes knees forward and bends them")
@@ -1476,10 +1476,10 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 	_assert(tgt.has("vel") and String(boss["target_id"]) == String(tgt["id"]), "Owner tracks a target with its velocity (to lead it)")
 	# Lách tường cao, nhảy qua vật thấp
 	var saved_cols: Array = main_node._colliders
-	main_node._colliders = [{"min_x": -1.0, "max_x": 1.0, "min_y": 0.0, "max_y": 4.0, "min_z": 1.0, "max_z": 1.6}]
+	main_node._colliders = [ {"min_x": - 1.0, "max_x": 1.0, "min_y": 0.0, "max_y": 4.0, "min_z": 1.0, "max_z": 1.6}]
 	var st: Dictionary = main_node._boss_steer(Vector3.ZERO, Vector3(0, 0, 1))
 	_assert(not bool(st["jump"]) and absf(Vector3(st["dir"]).x) > 0.3, "Owner steers around a tall wall")
-	main_node._colliders = [{"min_x": -1.0, "max_x": 1.0, "min_y": 0.0, "max_y": 1.2, "min_z": 1.0, "max_z": 1.6}]
+	main_node._colliders = [ {"min_x": - 1.0, "max_x": 1.0, "min_y": 0.0, "max_y": 1.2, "min_z": 1.0, "max_z": 1.6}]
 	st = main_node._boss_steer(Vector3.ZERO, Vector3(0, 0, 1))
 	_assert(bool(st["jump"]), "Owner jumps over a low obstacle")
 	main_node._colliders = saved_cols

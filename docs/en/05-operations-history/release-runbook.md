@@ -29,11 +29,11 @@ Before cutting any release artifact:
 - [ ] Replace sample Android & iOS **App IDs** (`~`) in `project.godot` under `[admob]`.
 - [ ] Replace sample Android & iOS **Ad Unit IDs** (`/`, `interstitial` & `rewarded`) in `PROD_IDS` inside `scripts/autoload/ad_manager.gd`.
 - [ ] Confirm `const FORCE_TEST_IDS: bool = false` in `scripts/autoload/ad_manager.gd`.
-- [ ] Verify live `https://donutbitestudio.github.io/app-ads.txt` contains:
+- [ ] Verify live `https://donutbitestudio.com/app-ads.txt` contains:
   ```text
   google.com, pub-4353954491556133, DIRECT, f08c47fec0942fa0
   ```
-- [ ] Verify live Privacy Policy at `https://donutbitestudio.github.io/water-cat-dog/policy.html` (template in `store/privacy_policy_template.md`).
+- [ ] Verify live Privacy Policy at `https://donutbitestudio.com/water-cat-dog/policy.html` (template in `store/privacy_policy_template.md`).
 - [ ] Verify **GDPR** (Android + iOS) and **IDFA explainer** (iOS) messages are **Published** in **AdMob → Privacy & messaging**.
 
 ---

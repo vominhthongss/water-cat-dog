@@ -4,12 +4,12 @@ Tài liệu thiết lập theo đúng chuẩn của dự án mẫu `lofi-garden`
 
 > **Tóm tắt nhanh — chỉ có 4 chỗ phải sửa trong source code:**
 >
-> | # | File | Sửa gì |
-> | --- | --- | --- |
-> | 1 | `scripts/autoload/ad_manager.gd` | Ad Unit ID thật trong `PROD_IDS` (test/thật tự chọn theo bản build) |
-> | 2 | Project Settings → **Admob → General → Android** | `App Id` = App ID Android (`project.godot`, mục `[admob]`) |
-> | 3 | Project Settings → **Admob → General → iOS** | `App Id` = App ID iOS (`project.godot`, mục `[admob]`) |
-> | 4 | `project.godot`, mục `[app_info]` | `website` + `privacy_policy_path` = link chính sách bảo mật |
+> | #   | File                                             | Sửa gì                                                              |
+> | --- | ------------------------------------------------ | ------------------------------------------------------------------- |
+> | 1   | `scripts/autoload/ad_manager.gd`                 | Ad Unit ID thật trong `PROD_IDS` (test/thật tự chọn theo bản build) |
+> | 2   | Project Settings → **Admob → General → Android** | `App Id` = App ID Android (`project.godot`, mục `[admob]`)          |
+> | 3   | Project Settings → **Admob → General → iOS**     | `App Id` = App ID iOS (`project.godot`, mục `[admob]`)              |
+> | 4   | `project.godot`, mục `[app_info]`                | `website` + `privacy_policy_path` = link chính sách bảo mật         |
 >
 > Plugin AdMob **đã cài sẵn** trong `addons/admob/` (bản 5.1.0), có đủ thư viện Android (Godot 4.7.2) và iOS. Không cần cài lại.
 
@@ -19,12 +19,12 @@ Tài liệu thiết lập theo đúng chuẩn của dự án mẫu `lofi-garden`
 
 > Đã **loại bỏ quảng cáo Banner** để tối ưu trải nghiệm FPS màn hình ngang (tránh che UI, tránh bấm nhầm gây phạt Invalid Traffic và tiết kiệm RAM WebView trên máy yếu).
 
-| # | Loại | Vị trí | Cách hoạt động |
-| --- | --- | --- | --- |
-| 1 | **Rewarded** (chủ lực) | Nút **XEM QC · +$1500** trong Kho Vũ Khí (`Buy Menu`) | Người chơi chủ động bấm, xem hết sẽ gọi `game.grant_ad_bonus_cash(1500)` và hiện thông báo xác nhận. |
-| 2 | **Rewarded** (chủ lực) | Nút **XEM QC · +$1500 TRẬN SAU** ở màn hình kết thúc trận (`GAMEOVER`) | Người chơi tự nguyện bấm (tối đa 1 lần/trận), xem hết sẽ gọi `game.queue_next_match_bonus_cash(1500)` để cộng vào tiền khởi đầu trận kế tiếp. |
-| 3 | **Interstitial** (phụ trợ) | Nút **Chơi lại** / **Menu chính** ở màn hình kết thúc trận (`GAMEOVER`) | Chỉ gọi sau thao tác người chơi, không chèn giữa các hiệp. 2 phút đầu không hiện, cách nhau ≥ 3 phút, tối đa 6 lần/phiên. |
-| 4 | **Consent (UMP/GDPR) + ATT** | Tự chạy khi khởi động + nút **Tùy chọn quảng cáo** ở Title & Pause | Xin đồng ý trước khi khởi tạo SDK; chỉ hiện nút tùy chọn khi người dùng ở vùng EU/UK (`privacy_options_required()`). |
+| #   | Loại                         | Vị trí                                                                  | Cách hoạt động                                                                                                                                |
+| --- | ---------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Rewarded** (chủ lực)       | Nút **XEM QC · +$1500** trong Kho Vũ Khí (`Buy Menu`)                   | Người chơi chủ động bấm, xem hết sẽ gọi `game.grant_ad_bonus_cash(1500)` và hiện thông báo xác nhận.                                          |
+| 2   | **Rewarded** (chủ lực)       | Nút **XEM QC · +$1500 TRẬN SAU** ở màn hình kết thúc trận (`GAMEOVER`)  | Người chơi tự nguyện bấm (tối đa 1 lần/trận), xem hết sẽ gọi `game.queue_next_match_bonus_cash(1500)` để cộng vào tiền khởi đầu trận kế tiếp. |
+| 3   | **Interstitial** (phụ trợ)   | Nút **Chơi lại** / **Menu chính** ở màn hình kết thúc trận (`GAMEOVER`) | Chỉ gọi sau thao tác người chơi, không chèn giữa các hiệp. 2 phút đầu không hiện, cách nhau ≥ 3 phút, tối đa 6 lần/phiên.                     |
+| 4   | **Consent (UMP/GDPR) + ATT** | Tự chạy khi khởi động + nút **Tùy chọn quảng cáo** ở Title & Pause      | Xin đồng ý trước khi khởi tạo SDK; chỉ hiện nút tùy chọn khi người dùng ở vùng EU/UK (`privacy_options_required()`).                          |
 
 ### Chế độ Test vs Release
 
@@ -46,6 +46,7 @@ Tài liệu thiết lập theo đúng chuẩn của dự án mẫu `lofi-garden`
 3. Dán 2 App ID vào `project.godot` mục `[admob]` (`general/android/app_id` và `general/ios/app_id`), và **4 Ad Unit ID** vào `PROD_IDS` trong `scripts/autoload/ad_manager.gd`.
 
 > **Lưu ý quan trọng:**
+>
 > - **App ID** có dấu `~`; **Ad Unit ID** có dấu `/`. Thiếu hoặc sai App ID sẽ làm app crash ngay khi mở trên điện thoại.
 > - Tuyệt đối **không tự bấm quảng cáo thật** trên máy mình. Hãy đăng ký Advertising ID của máy vào **AdMob → Settings → Test devices**.
 
@@ -53,13 +54,14 @@ Tài liệu thiết lập theo đúng chuẩn của dự án mẫu `lofi-garden`
 
 ## C. Chính sách bảo mật, GDPR & `app-ads.txt`
 
-1. Đặt `store/app-ads.txt` lên gốc domain: `https://donutbitestudio.github.io/app-ads.txt`.
-2. Đăng trang chính sách bảo mật từ mẫu `store/privacy_policy_template.md` lên `https://donutbitestudio.github.io/water-cat-dog/policy.html`.
+1. Đặt `store/app-ads.txt` lên gốc domain: `https://donutbitestudio.com/app-ads.txt`.
+2. Đăng trang chính sách bảo mật từ mẫu `store/privacy_policy_template.md` lên `https://donutbitestudio.com/water-cat-dog/policy.html`.
 3. Trên **AdMob → Privacy & messaging**:
    - Tạo và **Publish** thông điệp **GDPR** cho app Android & iOS.
    - Tạo và **Publish** thông điệp **IDFA explainer** cho iOS (preset iOS đã khai sẵn `NSUserTrackingUsageDescription` song ngữ Việt–Anh).
 
 Xem log gỡ lỗi trên Android:
+
 ```bash
 adb logcat -s godot poing-godot-admob
 ```

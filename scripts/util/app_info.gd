@@ -5,7 +5,7 @@ extends RefCounted
 ##   - Tên game / phiên bản: mục [application] -> config/name, config/version
 ##   - Người làm, web, chính sách: mục [app_info]
 
-const _DEFAULT_WEBSITE: String = "https://donutbitestudio.github.io"
+const _DEFAULT_WEBSITE: String = "https://donutbitestudio.com"
 const _DEFAULT_PRIVACY_PATH: String = "/water-cat-dog/policy.html"
 const _DEFAULT_SUPPORT_PATH: String = "/water-cat-dog/"
 

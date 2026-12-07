@@ -71,12 +71,12 @@ Các cơ chế bảo vệ khác trong `scripts/autoload/ad_manager.gd`:
 
 ## 4. Chính sách Bảo mật, GDPR/UMP, ATT & `app-ads.txt`
 
-1. **`app-ads.txt`**: Đặt `store/app-ads.txt` lên gốc domain nhà phát triển (`https://donutbitestudio.github.io/app-ads.txt`):
+1. **`app-ads.txt`**: Đặt `store/app-ads.txt` lên gốc domain nhà phát triển (`https://donutbitestudio.com/app-ads.txt`):
    ```text
    google.com, pub-4353954491556133, DIRECT, f08c47fec0942fa0
    ```
    _(Thay Publisher ID nếu bạn phát hành dưới tài khoản AdMob khác.)_
-2. **Trang Chính sách bảo mật**: Xuất bản từ mẫu `store/privacy_policy_template.md` tại `https://donutbitestudio.github.io/water-cat-dog/policy.html` (hoặc cập nhật `[app_info]` trong `project.godot`).
+2. **Trang Chính sách bảo mật**: Xuất bản từ mẫu `store/privacy_policy_template.md` tại `https://donutbitestudio.com/water-cat-dog/policy.html` (hoặc cập nhật `[app_info]` trong `project.godot`).
 3. **AdMob Privacy & Messaging**:
    - Trong **AdMob → Privacy & messaging**, tạo và **Publish** thông điệp **European regulations (GDPR)** cho cả Android và iOS.
    - Tạo và **Publish** thông điệp **IDFA explainer (ATT)** cho iOS (`export_presets.cfg` đã khai sẵn `NSUserTrackingUsageDescription` song ngữ và khai báo dữ liệu `PrivacyInfo.xcprivacy`).

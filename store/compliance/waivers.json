@@ -34,7 +34,7 @@
       "finding_id": "APPLE-5.1.1-MISSING-PRIVACY-POLICY",
       "severity": "high",
       "reason": "False positive. The scanner looks for camelCase identifiers; the GDScript code uses snake_case.",
-      "evidence": "scripts/util/app_info.gd privacy_url() opens https://donutbitestudio.github.io/water-cat-dog/policy.html; buttons on the title and pause screens in scripts/ui/GameUI.gd; URL listed in store/store_listing.md.",
+      "evidence": "scripts/util/app_info.gd privacy_url() opens https://donutbitestudio.com/water-cat-dog/policy.html; buttons on the title and pause screens in scripts/ui/GameUI.gd; URL listed in store/store_listing.md.",
       "reviewed_by": "donutbitestudio",
       "expires": "2027-05-31"
     },

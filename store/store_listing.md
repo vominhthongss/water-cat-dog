@@ -2,12 +2,12 @@
 
 ## Bộ ảnh chuẩn Store
 
-| Dùng cho | File | Kích thước |
-| --- | --- | --- |
-| Google Play: icon ứng dụng | `store/play_store_icon_512.png` | 512×512, PNG không trong suốt |
-| Google Play: ảnh nổi bật (bắt buộc) | `store/feature_graphic_1024x500.png` | 1024×500, PNG 24-bit |
-| App Store: icon | Lấy từ bản build (`assets/icons/ios_appstore_1024.png`), không tải lên | 1024×1024, RGB8 không alpha |
-| Android Adaptive Icons | `assets/icons/adaptive_*_432.png` + `icon_192.png` | 432×432 / 192×192 |
+| Dùng cho                            | File                                                                   | Kích thước                    |
+| ----------------------------------- | ---------------------------------------------------------------------- | ----------------------------- |
+| Google Play: icon ứng dụng          | `store/play_store_icon_512.png`                                        | 512×512, PNG không trong suốt |
+| Google Play: ảnh nổi bật (bắt buộc) | `store/feature_graphic_1024x500.png`                                   | 1024×500, PNG 24-bit          |
+| App Store: icon                     | Lấy từ bản build (`assets/icons/ios_appstore_1024.png`), không tải lên | 1024×1024, RGB8 không alpha   |
+| Android Adaptive Icons              | `assets/icons/adaptive_*_432.png` + `icon_192.png`                     | 432×432 / 192×192             |
 
 Tạo lại toàn bộ bộ icon (chụp model 3D Súng Xịt, cần màn hình để render 3D):
 
@@ -77,12 +77,12 @@ trên đã đạt quy tắc này.
 
 ### Google Play Console → App content → Target audience and content
 
-| Câu hỏi | Trả lời |
-| --- | --- |
-| Target age groups | Chỉ tick **13–15**, **16–17**, **18 and over**. KHÔNG tick nhóm dưới 13. |
-| Could your store listing unintentionally appeal to children? | **No** |
-| Ads | Yes, contains ads |
-| Content rating (IARC) | Trả lời thật: bạo lực hoạt hình (súng nước, không máu), không ngôn từ xấu, không đánh bạc, không tương tác người dùng |
+| Câu hỏi                                                      | Trả lời                                                                                                               |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Target age groups                                            | Chỉ tick **13–15**, **16–17**, **18 and over**. KHÔNG tick nhóm dưới 13.                                              |
+| Could your store listing unintentionally appeal to children? | **No**                                                                                                                |
+| Ads                                                          | Yes, contains ads                                                                                                     |
+| Content rating (IARC)                                        | Trả lời thật: bạo lực hoạt hình (súng nước, không máu), không ngôn từ xấu, không đánh bạc, không tương tác người dùng |
 
 Nếu Google hỏi lại vì thấy hình chó mèo hoạt hình, trả lời (Policy status → Appeal / phản hồi email):
 
@@ -104,11 +104,11 @@ nâng lên **13+** để khớp Google Play. Không chọn "Made for Kids".
 
 ## Thông tin liên hệ / URL (Google Play & App Store)
 
-| Mục | Giá trị |
-| --- | --- |
-| Developer | `donutbitestudio` |
-| Package / Bundle ID | `com.donutbitestudio.watercatdog` |
-| Website / Marketing URL | `https://donutbitestudio.github.io` |
-| Support URL | `https://donutbitestudio.github.io/water-cat-dog/` |
-| Privacy Policy URL | `https://donutbitestudio.github.io/water-cat-dog/policy.html` |
-| app-ads.txt URL | `https://donutbitestudio.github.io/app-ads.txt` |
+| Mục                     | Giá trị                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| Developer               | `donutbitestudio`                                       |
+| Package / Bundle ID     | `com.donutbitestudio.watercatdog`                       |
+| Website / Marketing URL | `https://donutbitestudio.com`                           |
+| Support URL             | `https://donutbitestudio.com/water-cat-dog/`            |
+| Privacy Policy URL      | `https://donutbitestudio.com/water-cat-dog/policy.html` |
+| app-ads.txt URL         | `https://donutbitestudio.com/app-ads.txt`               |
