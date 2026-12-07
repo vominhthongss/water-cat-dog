@@ -166,8 +166,11 @@ const BOSS_LUNGE_TIME: float = 0.7
 const BOSS_LUNGE_MULT: float = 2.1
 ## Nhảy cao ~3.1 m: lên được gác lửng và mọi bục leo
 const BOSS_JUMP_VEL: float = 10.5
-## Chế độ Bắn Chủ: số đạn dự trữ gấp mấy lần bình thường
-const BOSS_AMMO_MULT: int = 3
+## Chế độ Bắn Chủ: số đạn trong băng và đạn dự trữ gấp mấy lần bình thường
+const BOSS_AMMO_MULT: int = 5
+## Đẩy lùi Chủ khi bị bắn: vận tốc tối đa và tốc độ giảm dần
+const BOSS_KNOCK_MAX_SPEED: float = 8.5
+const BOSS_KNOCK_DECAY: float = 7.0
 var _boss_level: int = 0
 var _boss_next_timer: float = 0.0
 
@@ -549,8 +552,8 @@ func _create_bot_entry(
 		"max_hp": float(tuning["bot_hp"]),
 		"armor": 35.0 if difficulty == GameTypes.BotDifficulty.RECRUIT else 85.0,
 		"has_helmet": difficulty == GameTypes.BotDifficulty.ELITE,
-		"ammo_in_mag": int(GameTypes.WEAPONS[wid]["magazine_size"]),
-		"max_mag": int(GameTypes.WEAPONS[wid]["magazine_size"]),
+		"ammo_in_mag": mag_cap(wid),
+		"max_mag": mag_cap(wid),
 		"reload_timer": 0.0,
 		"fire_cooldown": 0.45 + float(slot_index % 5) * 0.14,
 		"reaction_timer": 0.0,
@@ -647,7 +650,15 @@ func _spawn_boss_mode_bots(tuning: Dictionary) -> void:
 	_boss_next_timer = 0.0
 	_spawn_next_boss()
 
-## Đạn dự trữ tối đa của 1 súng (Bắn Chủ được nhiều băng đạn hơn).
+## Đạn trong 1 băng của súng (Bắn Chủ tăng x5 cả băng đạn lẫn đạn dự trữ).
+func mag_cap(weapon_id: String) -> int:
+	var spec: Dictionary = GameTypes.WEAPONS[weapon_id]
+	var mag: int = int(spec["magazine_size"])
+	if spec["category"] == GameTypes.WeaponCategory.GRENADE:
+		return mag
+	return mag * BOSS_AMMO_MULT if map_mode == GameTypes.MapMode.BOSS else mag
+
+## Đạn dự trữ tối đa của 1 súng (Bắn Chủ tăng x5 cả băng đạn lẫn đạn dự trữ).
 func reserve_cap(weapon_id: String) -> int:
 	var res: int = int(GameTypes.WEAPONS[weapon_id]["reserve_max"])
 	return res * BOSS_AMMO_MULT if map_mode == GameTypes.MapMode.BOSS else res
@@ -657,8 +668,9 @@ func _refill_player_guns() -> void:
 	for s in [1, 2]:
 		var w = slots.get(s, null)
 		if w != null:
-			w["ammo_in_mag"] = int(GameTypes.WEAPONS[w["id"]]["magazine_size"])
-			w["reserve_ammo"] = reserve_cap(String(w["id"]))
+			var wid: String = String(w["id"])
+			w["ammo_in_mag"] = mag_cap(wid)
+			w["reserve_ammo"] = reserve_cap(wid)
 
 func _spawn_next_boss() -> void:
 	_boss_level += 1
@@ -687,6 +699,7 @@ func _spawn_next_boss() -> void:
 		"weapon_id": "",
 		"pos": sp,
 		"vel": Vector3.ZERO,
+		"knock_vel": Vector3.ZERO,
 		"yaw": 0.0,
 		"hp": hp,
 		"max_hp": hp,
@@ -727,6 +740,35 @@ func get_active_boss() -> Dictionary:
 		if bool(b.get("is_boss", false)) and b["state"] != GameTypes.BotAIState.KO:
 			return b
 	return {}
+
+## Tính lực đẩy lùi Chủ theo từng loại súng (đẩy lùi nhẹ rõ rệt thay vì đứng yên).
+static func _boss_knockback_for_weapon(wid: String) -> float:
+	match wid:
+		"awp":
+			return 8.5
+		"deagle":
+			return 6.0
+		"nova":
+			return 2.5
+		"p90":
+			return 3.0
+		"usps":
+			return 3.8
+		_:
+			return 4.2
+
+func _apply_boss_knockback(boss: Dictionary, dir: Vector3, strength: float) -> void:
+	var hdir := Vector3(dir.x, 0.0, dir.z)
+	if hdir.length_squared() < 0.0001:
+		return
+	hdir = hdir.normalized()
+	var mult: float = 0.25 if float(boss.get("lunge_t", 0.0)) > 0.0 else 1.0
+	var k_vel: Vector3 = boss.get("knock_vel", Vector3.ZERO) + hdir * (strength * mult)
+	k_vel.y = 0.0
+	var k_spd: float = k_vel.length()
+	if k_spd > BOSS_KNOCK_MAX_SPEED:
+		k_vel = k_vel * (BOSS_KNOCK_MAX_SPEED / k_spd)
+	boss["knock_vel"] = k_vel
 
 ## Chủ chọn mục tiêu theo điểm: gần + ưu tiên người chơi + đứa yếu máu + giữ mục tiêu cũ (khỏi đổi qua đổi lại).
 ## Trả thêm vận tốc mục tiêu để đón đầu.
@@ -821,6 +863,7 @@ func _update_boss(boss: Dictionary, dt: float, combat_mode: bool, freeze_locked:
 
 	var b_pos: Vector3 = boss["pos"]
 	var b_vel: Vector3 = boss["vel"]
+	var k_vel: Vector3 = boss.get("knock_vel", Vector3.ZERO)
 	boss["blind_timer"] = maxf(0.0, float(boss["blind_timer"]) - dt)
 	boss["hit_flash_timer"] = maxf(0.0, float(boss["hit_flash_timer"]) - dt)
 	boss["attack_cd"] = maxf(0.0, float(boss["attack_cd"]) - dt)
@@ -885,9 +928,9 @@ func _update_boss(boss: Dictionary, dt: float, combat_mode: bool, freeze_locked:
 				boss["attack_cd"] = float(boss["attack_rate"])
 				boss["swing_t"] = 0.45
 				_boss_hit_target(boss, String(target["id"]), int(boss["dmg"]))
-			# Kẹt (muốn chạy mà hông nhúc nhích) thì nhảy
+			# Kẹt (muốn chạy mà hông nhúc nhích) thì nhảy (không tính lúc đang bị đạn đẩy lùi)
 			var h_now: float = Vector2(b_vel.x, b_vel.z).length()
-			if want.length() > 0.1 and h_now < speed * 0.3:
+			if want.length() > 0.1 and h_now < speed * 0.3 and k_vel.length() < 0.8:
 				boss["stuck_t"] = float(boss["stuck_t"]) + dt
 			else:
 				boss["stuck_t"] = 0.0
@@ -904,7 +947,9 @@ func _update_boss(boss: Dictionary, dt: float, combat_mode: bool, freeze_locked:
 	b_vel.x = lerpf(b_vel.x, want.x, 1.0 - exp(-accel * dt))
 	b_vel.z = lerpf(b_vel.z, want.z, 1.0 - exp(-accel * dt))
 	b_vel.y -= 17.5 * dt
-	var nb := GameRules.resolve_horizontal_collision(Vector3(b_pos.x + b_vel.x * dt, b_pos.y, b_pos.z + b_vel.z * dt), BOSS_RADIUS, BOSS_HEIGHT, _colliders)
+	var move_x: float = b_vel.x + k_vel.x
+	var move_z: float = b_vel.z + k_vel.z
+	var nb := GameRules.resolve_horizontal_collision(Vector3(b_pos.x + move_x * dt, b_pos.y, b_pos.z + move_z * dt), BOSS_RADIUS, BOSS_HEIGHT, _colliders)
 	b_pos.x = nb.x
 	b_pos.z = nb.z
 	b_pos.y += b_vel.y * dt
@@ -912,8 +957,13 @@ func _update_boss(boss: Dictionary, dt: float, combat_mode: bool, freeze_locked:
 	if b_pos.y <= floor_y:
 		b_pos.y = floor_y
 		b_vel.y = 0.0
+	var k_decay: float = BOSS_KNOCK_DECAY * (2.2 if lunge_t > 0.0 else 1.0)
+	k_vel *= exp(-k_decay * dt)
+	if k_vel.length_squared() < 0.0025:
+		k_vel = Vector3.ZERO
 	boss["pos"] = b_pos
 	boss["vel"] = b_vel
+	boss["knock_vel"] = k_vel
 
 	# Diễn hoạt: đi, khựng (ngửa người), chòm tới (đổ người tới), vung chổi
 	root_node.position = b_pos
@@ -929,7 +979,9 @@ func _update_boss(boss: Dictionary, dt: float, combat_mode: bool, freeze_locked:
 	if lunge_t > 0.0:
 		lean = 0.45
 	elif stagger > 0.0:
-		lean = -0.3
+		lean = -0.35
+	elif k_vel.length() > 1.2:
+		lean = -0.22
 	torso.rotation.x = lerpf(torso.rotation.x, lean, 1.0 - exp(-12.0 * dt))
 	var swing_p: float = 1.0 - float(boss["swing_t"]) / 0.45 if float(boss["swing_t"]) > 0.0 else 0.0
 	var arm_r: Node3D = rig["arm_r"]
@@ -968,7 +1020,7 @@ func start_new_match(
 
 	_init_default_loadout()
 	if map_mode == GameTypes.MapMode.BOSS:
-		_reset_round_state("banner_boss_start", 1)
+		_reset_round_state("", 0)
 	else:
 		_reset_round_state("banner_round_1", 1)
 	set_phase(GameTypes.GamePhase.PLAYING)
@@ -1055,7 +1107,7 @@ func _reset_round_state(banner_key: String, banner_arg: int = 0) -> void:
 	_round_banner_key = banner_key
 	_round_banner_arg = banner_arg
 	_round_banner = Localization.format_banner(banner_key, banner_arg)
-	_round_banner_timer = 2.4
+	_round_banner_timer = 0.0 if banner_key.is_empty() else 2.4
 	_start_weapon_equip(get_active_weapon_id(), false)
 	_update_visible_view_model()
 	push_hud_snapshot()
@@ -1395,6 +1447,7 @@ func buy_item(item: String) -> Dictionary:
 		var spec: Dictionary = GameTypes.WEAPONS[item]
 		var slot_idx: int = int(spec["slot"])
 		slots[slot_idx] = GameTypes.create_weapon_instance(item)
+		slots[slot_idx]["ammo_in_mag"] = mag_cap(item)
 		slots[slot_idx]["reserve_ammo"] = reserve_cap(item)
 		select_slot(slot_idx, true)
 
@@ -1605,7 +1658,7 @@ func _try_start_reload() -> void:
 	var cat: GameTypes.WeaponCategory = spec["category"]
 	if cat == GameTypes.WeaponCategory.GRENADE:
 		return
-	if is_reloading or int(inst["ammo_in_mag"]) >= int(spec["magazine_size"]) or int(inst["reserve_ammo"]) <= 0:
+	if is_reloading or int(inst["ammo_in_mag"]) >= mag_cap(String(inst["id"])) or int(inst["reserve_ammo"]) <= 0:
 		return
 	is_reloading = true
 	_reload_timer = float(spec["reload_time"])
@@ -1621,7 +1674,7 @@ func _finish_reload() -> void:
 	if inst == null:
 		return
 	var spec: Dictionary = GameTypes.WEAPONS[inst["id"]]
-	var need: int = int(spec["magazine_size"]) - int(inst["ammo_in_mag"])
+	var need: int = mag_cap(String(inst["id"])) - int(inst["ammo_in_mag"])
 	var take: int = mini(need, int(inst["reserve_ammo"]))
 	inst["ammo_in_mag"] = int(inst["ammo_in_mag"]) + take
 	inst["reserve_ammo"] = int(inst["reserve_ammo"]) - take
@@ -1753,11 +1806,12 @@ func _try_fire_weapon() -> void:
 					bot["time_since_heard"] = 0.0
 					damage_dealt += hp_dmg
 					hit_something = true
-					# Bắn Chủ: mỗi viên trúng +1 tiền để vừa bắn vừa mua súng
+					# Bắn Chủ: mỗi viên trúng +1 tiền để vừa bắn vừa mua súng, đồng thời đẩy lùi nhẹ
 					if bool(bot.get("is_boss", false)):
 						player_cash = mini(10000, player_cash + BOSS_HIT_CASH)
-
-					bot["vel"] = bot["vel"] + ray_dir * (3.5 if wid == "nova" else 1.4)
+						_apply_boss_knockback(bot, ray_dir, _boss_knockback_for_weapon(wid))
+					else:
+						bot["vel"] = bot["vel"] + ray_dir * (3.5 if wid == "nova" else 1.4)
 					var is_hs: bool = bool(dmg_res["is_headshot"])
 					_spawn_particle_burst(hit_pos, Color("#e1f5fe") if is_hs else Color("#4fc3f7"), 14)
 
@@ -1916,7 +1970,10 @@ func _detonate_grenade(g: Dictionary) -> void:
 			damage_dealt += dmg
 			var push_dir: Vector3 = (b_pos - g_pos)
 			if push_dir.length_squared() > 0.001:
-				b["vel"] = b["vel"] + push_dir.normalized() * (8.0 * falloff)
+				if bool(b.get("is_boss", false)):
+					_apply_boss_knockback(b, push_dir, 9.5 * falloff)
+				else:
+					b["vel"] = b["vel"] + push_dir.normalized() * (8.0 * falloff)
 			if float(b["hp"]) <= 0.0:
 				_handle_bot_eliminated(b, "__HE_FRAG__", false, 150, "__YOU__", true)
 
@@ -1953,8 +2010,8 @@ func _spawn_dropped_weapon(weapon_id: String, world_pos: Vector3, ammo_in_mag: i
 
 	var floor_y: float = GameRules.get_support_floor_y(world_pos.x, world_pos.z, world_pos.y + 0.5, 0.3, _colliders, 0.55)
 	var drop_pos := Vector3(world_pos.x, floor_y, world_pos.z)
-	var mag_size: int = int(spec["magazine_size"])
-	var res_max: int = int(spec["reserve_max"])
+	var mag_size: int = mag_cap(weapon_id)
+	var res_max: int = reserve_cap(weapon_id)
 	var final_mag: int = clampi(ammo_in_mag, 0, mag_size) if ammo_in_mag >= 0 else maxi(1, int(ceil(float(mag_size) * 0.6)))
 	var final_res: int = clampi(reserve_ammo, 0, res_max) if reserve_ammo >= 0 else int(ceil(float(res_max) * 0.5))
 
@@ -2154,9 +2211,8 @@ func _handle_bot_eliminated(
 
 	# Drop the bot's weapon on the ground so players can pick it up and swap
 	var bot_wid: String = String(bot["weapon_id"])
-	var bot_spec: Dictionary = GameTypes.WEAPONS[bot_wid]
-	var drop_mag: int = maxi(int(bot["ammo_in_mag"]), maxi(1, int(ceil(float(bot_spec["magazine_size"]) * 0.5))))
-	var drop_res: int = int(ceil(float(bot_spec["reserve_max"]) * 0.5))
+	var drop_mag: int = maxi(int(bot["ammo_in_mag"]), maxi(1, int(ceil(float(mag_cap(bot_wid)) * 0.5))))
+	var drop_res: int = int(ceil(float(reserve_cap(bot_wid)) * 0.5))
 	_spawn_dropped_weapon(bot_wid, bot["pos"], drop_mag, drop_res)
 
 	if killer_is_player:
@@ -3277,7 +3333,10 @@ func _fire_bot_weapon(bot: Dictionary, target_id: String, target_pos: Vector3, a
 					target_bot["hit_flash_timer"] = 0.055
 					target_bot["last_heard_pos"] = bot["pos"]
 					target_bot["time_since_heard"] = 0.0
-					target_bot["vel"] = target_bot["vel"] + dir * 1.1
+					if bool(target_bot.get("is_boss", false)):
+						_apply_boss_knockback(target_bot, dir, 1.4)
+					else:
+						target_bot["vel"] = target_bot["vel"] + dir * 1.1
 					_spawn_particle_burst(closest, Color("#e1f5fe") if is_head else Color("#4fc3f7"), 7)
 					if float(target_bot["hp"]) <= 0.0:
 						_handle_bot_eliminated(target_bot, _weapon_token(wid, int(bot["team"])), is_head, 0, String(bot["name"]), false)

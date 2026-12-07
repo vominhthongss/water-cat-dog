@@ -644,8 +644,10 @@ func _apply_touch_button_sizing(root: Node = self) -> void:
 			var base_h: float = float(btn.get_meta("base_min_h"))
 			var base_w: float = float(btn.get_meta("base_min_w"))
 			if _touch_active:
-				btn.add_theme_font_size_override("font_size", int(round(base_fs * TOUCH_BTN_FONT_SCALE)))
-				btn.custom_minimum_size.y = maxf(base_h, TOUCH_BTN_MIN_HEIGHT)
+				var min_h: float = float(btn.get_meta("touch_min_h", TOUCH_BTN_MIN_HEIGHT))
+				var fs_scale: float = float(btn.get_meta("touch_fs_scale", TOUCH_BTN_FONT_SCALE))
+				btn.add_theme_font_size_override("font_size", int(round(base_fs * fs_scale)))
+				btn.custom_minimum_size.y = maxf(base_h, min_h)
 				btn.custom_minimum_size.x = maxf(base_w, TOUCH_BTN_MIN_WIDTH)
 			else:
 				btn.add_theme_font_size_override("font_size", base_fs)
@@ -1201,6 +1203,25 @@ func _build_title_screen() -> void:
 	_title_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	outer.add_child(_title_hint_lbl)
+
+	# Giữ toàn bộ màn hình chính (kể cả Privacy/Support và dòng gợi ý dưới cùng) vừa khít chiều cao 720px trên iPhone
+	for tb in _mode_buttons.values():
+		tb.set_meta("touch_min_h", 50.0)
+	for tb in _map_buttons.values():
+		tb.set_meta("touch_min_h", 50.0)
+	for tb in _team_buttons.values():
+		tb.set_meta("touch_min_h", 50.0)
+	for tb in _diff_buttons.values():
+		tb.set_meta("touch_min_h", 50.0)
+	for tb in _count_buttons.values():
+		tb.set_meta("touch_min_h", 50.0)
+	minus_btn.set_meta("touch_min_h", 50.0)
+	plus_btn.set_meta("touch_min_h", 50.0)
+	for tb in [_title_deploy_btn, _title_settings_btn, _title_edit_joycon_btn]:
+		tb.set_meta("touch_min_h", 54.0)
+	for tb in [_title_privacy_btn, _title_support_btn, _title_ad_privacy_btn]:
+		tb.set_meta("touch_min_h", 40.0)
+		tb.set_meta("touch_fs_scale", 1.15)
 
 func _build_settings_modal() -> void:
 	_settings_root = ColorRect.new()
@@ -3019,7 +3040,8 @@ func _refresh_buy_menu(hud: Dictionary) -> void:
 		if spec["category"] == GameTypes.WeaponCategory.GRENADE:
 			stat_lbl.text = Localization.tr_key("stat_grenade") % int(round(float(spec["range"])))
 		else:
-			stat_lbl.text = Localization.tr_key("stat_dmg_mag") % [int(spec["damage"]), maxi(1, int(spec["magazine_size"]))]
+			var mag_val: int = game.mag_cap(wid) if game != null else int(spec["magazine_size"])
+			stat_lbl.text = Localization.tr_key("stat_dmg_mag") % [int(spec["damage"]), maxi(1, mag_val)]
 
 		if owned:
 			_style_button(btn, Color(0.03, 0.17, 0.11, 0.90), Color(0.03, 0.17, 0.11, 0.90), Color("#10b981"), Color("#d1fae5"))

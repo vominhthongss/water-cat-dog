@@ -1492,7 +1492,46 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 	main_node.player_pos = saved_pp2
 	_assert(FpsGameController.BOSS_HIT_CASH == 1, "Each bullet hitting the owner earns 1 cash")
 	var w1: Dictionary = main_node.slots[1]
-	_assert(int(w1["reserve_ammo"]) == int(GameTypes.WEAPONS[w1["id"]]["reserve_max"]) * FpsGameController.BOSS_AMMO_MULT, "Boss mode gives 3x reserve ammo")
+	_assert(FpsGameController.BOSS_AMMO_MULT == 5, "Boss mode ammo multiplier is 5x")
+	_assert(int(w1["ammo_in_mag"]) == int(GameTypes.WEAPONS[w1["id"]]["magazine_size"]) * 5, "Boss mode gives 5x magazine ammo")
+	_assert(int(w1["reserve_ammo"]) == int(GameTypes.WEAPONS[w1["id"]]["reserve_max"]) * 5, "Boss mode gives 5x reserve ammo")
+	# Kiểm tra nạp đạn trong Bắn Chủ nạp đủ băng 5x
+	main_node._equip_timer = 0.0
+	var w1_mag_cap: int = main_node.mag_cap(String(w1["id"]))
+	w1["ammo_in_mag"] = w1_mag_cap - 10
+	main_node._try_start_reload()
+	_assert(main_node.is_reloading, "Reload starts when below 5x magazine cap in Boss mode")
+	main_node._finish_reload()
+	_assert(int(w1["ammo_in_mag"]) == w1_mag_cap, "Reload fills up to 5x magazine cap in Boss mode")
+	# Kiểm tra mua súng trong Bắn Chủ cũng được 5x băng + 5x dự trữ
+	var saved_cash_b: int = main_node.player_cash
+	main_node.player_cash = 5000
+	var buy_boss_res: Dictionary = main_node.buy_item("m4a1s")
+	_assert(bool(buy_boss_res["ok"]) and int(main_node.slots[1]["ammo_in_mag"]) == 100 and int(main_node.slots[1]["reserve_ammo"]) == 400, "Buying M4A1-S in Boss mode grants 100 / 400 ammo (5x)")
+	main_node.player_cash = saved_cash_b
+	# Kiểm tra đẩy lùi nhẹ Chủ khi bị bắn thay vì đứng yên
+	var saved_cols_kb: Array = main_node._colliders
+	main_node._colliders = []
+	boss["pos"] = Vector3(0.0, 0.0, 0.0)
+	boss["vel"] = Vector3.ZERO
+	boss["knock_vel"] = Vector3.ZERO
+	boss["lunge_t"] = 0.0
+	boss["stagger"] = 0.35
+	main_node._apply_boss_knockback(boss, Vector3(0.0, 0.0, -1.0), FpsGameController._boss_knockback_for_weapon("ak47"))
+	for _k in range(18):
+		main_node._update_boss(boss, 0.016, false, false)
+	var pushed_back: float = -float((boss["pos"] as Vector3).z)
+	_assert(pushed_back >= 0.45, "Owner is visibly pushed back when shot instead of standing still (got %.2fm)" % pushed_back)
+	for _k2 in range(10):
+		main_node._apply_boss_knockback(boss, Vector3(0.0, 0.0, -1.0), 8.0)
+	_assert((boss["knock_vel"] as Vector3).length() <= FpsGameController.BOSS_KNOCK_MAX_SPEED + 0.01, "Owner knockback speed is capped cleanly")
+	boss["knock_vel"] = Vector3.ZERO
+	boss["lunge_t"] = 0.4
+	main_node._apply_boss_knockback(boss, Vector3(0.0, 0.0, -1.0), 4.0)
+	_assert((boss["knock_vel"] as Vector3).length() <= 1.2, "Owner knockback is dampened mid-lunge")
+	boss["lunge_t"] = 0.0
+	boss["knock_vel"] = Vector3.ZERO
+	main_node._colliders = saved_cols_kb
 	var tgt: Dictionary = main_node._boss_pick_target(boss)
 	_assert(tgt.has("vel") and String(boss["target_id"]) == String(tgt["id"]), "Owner tracks a target with its velocity (to lead it)")
 	# Lách tường cao, nhảy qua vật thấp
@@ -1531,7 +1570,7 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 	_assert(bool(main_node.get_hud_snapshot()["near_ammo_station"]), "HUD shows ammo station prompt when close")
 	_assert(main_node.try_use_ammo_station(), "Pressing E at the ammo station refills")
 	var st_id: String = String(st_w1["id"])
-	_assert(int(st_w1["ammo_in_mag"]) == int(GameTypes.WEAPONS[st_id]["magazine_size"]) and int(st_w1["reserve_ammo"]) == main_node.reserve_cap(st_id), "Ammo station fills magazine and reserve (3x in boss mode)")
+	_assert(int(st_w1["ammo_in_mag"]) == main_node.mag_cap(st_id) and int(st_w1["reserve_ammo"]) == main_node.reserve_cap(st_id), "Ammo station fills 5x magazine and 5x reserve in boss mode")
 	var st_blocked: bool = false
 	for c in main_node._colliders:
 		if String(c["id"]) == "ammo_station":
@@ -1556,7 +1595,7 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 	_assert(BOSS_LEVELS_OK(), "Owner levels get harder")
 	# Kiểm tra từ ngữ chế độ Bắn Chủ không dính "HIỆP" / "ROUND" và đủ khóa cho cả 9 ngôn ngữ
 	var boss_keys: Array[String] = [
-		"banner_boss_start", "banner_boss_next", "boss_allies_label", "boss_difficulty_label",
+		"banner_boss_next", "boss_allies_label", "boss_difficulty_label",
 		"title_sub_boss", "title_features_boss", "spectating_label_boss", "skip_boss_btn",
 		"final_summary_boss_won", "final_summary_boss_lost"
 	]
@@ -1566,13 +1605,12 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 			_assert(tbl.has(bk) and not String(tbl[bk]).is_empty(), "Boss key '%s' exists for lang '%s'" % [bk, lang_code])
 	var saved_lang: String = Localization.get_language()
 	Localization.set_language("vi")
-	_assert(Localization.format_banner("banner_boss_start", 1).find("HIỆP") == -1, "Boss start banner in VI contains no round word")
 	_assert(Localization.format_banner("banner_boss_next", 2).find("LƯỢT") == -1 and Localization.format_banner("banner_boss_next", 2).find("HIỆP") == -1, "Boss next banner in VI contains no round/turn word")
 	Localization.set_language("en")
 	_assert(Localization.format_banner("banner_boss_next", 2).find("ROUND") == -1, "Boss next banner in EN contains no ROUND word")
 	Localization.set_language(saved_lang)
 	main_node.start_new_match(GameTypes.BotDifficulty.TACTICAL, 3, "owner_house", GameTypes.Team.CT)
-	_assert(main_node._round_banner_key == "banner_boss_start", "Starting Boss mode triggers banner_boss_start instead of banner_round_1")
+	_assert(main_node._round_banner_key == "" and main_node._round_banner == "", "Starting Boss mode shows no opening banner")
 	var boss_ui := main_node.get_node_or_null("GameUI") as GameUI
 	if boss_ui != null:
 		boss_ui._select_map_mode(GameTypes.MapMode.BOSS)
