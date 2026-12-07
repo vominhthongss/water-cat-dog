@@ -14,6 +14,35 @@
         "play_developer_verification_done": true,
         "play_data_safety_matches_runtime": true,
         "tested_on_a_physical_device": true
+      },
+      "attestations": {
+        "RR-US-DOJ-DATA-SECURITY": {
+          "attested_by": "donutbitestudio",
+          "attested_on": "2026-12-07",
+          "outcome": "compliant",
+          "revision": 1,
+          "covers": ["owner-1"],
+          "regions": ["US"],
+          "evidence": "Only third-party SDK is Google Mobile Ads (AdMob + UMP, Poing Studios v5.1.0) operated by Google LLC (US); no mediation, no backend server, no bulk US sensitive personal data transfers to countries of concern (store/privacy_declarations.md)."
+        },
+        "RR-EU-CRA-REPORTING": {
+          "attested_by": "donutbitestudio",
+          "attested_on": "2026-12-07",
+          "outcome": "compliant",
+          "revision": 1,
+          "covers": ["owner-1"],
+          "regions": ["DE"],
+          "evidence": "Named reporting owner is donutbitestudio (donutbitestudio@gmail.com); offline client-only game with no backend server, following CRA 24h early-warning and 72h notification procedure for any actively exploited vulnerability."
+        },
+        "RR-AU-APP1-PRIVACY-POLICY": {
+          "attested_by": "donutbitestudio",
+          "attested_on": "2026-12-07",
+          "outcome": "compliant",
+          "revision": 1,
+          "covers": ["auto-1", "owner-2"],
+          "regions": ["AU"],
+          "evidence": "Privacy policy is live at https://donutbitestudio.com/water-cat-dog/policy.html, linked in-app from title/pause screens (scripts/util/app_info.gd, scripts/ui/GameUI.gd) and both store listings, stating data collected via AdMob, purpose, and contact email for access, correction, or complaints."
+        }
       }
     }
   ]

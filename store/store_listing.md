@@ -19,7 +19,7 @@ Tạo lại toàn bộ bộ icon (chụp model 3D Súng Xịt, cần màn hình 
 
 ## Tiếng Việt
 
-**Tên:** Water Cat Dog: Chó Mèo Bắn Súng Nước
+**Tên (≤ 30 ký tự, dùng thống nhất cho tất cả ngôn ngữ):** Water Cat Dog
 
 **Mô tả ngắn (≤ 80 ký tự):**
 Chó đại chiến mèo bằng súng nước 3D! Đấu Bot AI, bong bóng nước, chơi offline.
@@ -44,7 +44,7 @@ Phe Chó và phe Mèo đại chiến bằng súng nước trong **Water Cat Dog*
 
 ## English
 
-**Name:** Water Cat Dog: Water Gun Battle
+**Name (≤ 30 chars, unified across all languages):** Water Cat Dog
 
 **Short description (≤ 80 chars):**
 Dogs vs cats water gun battle in 3D! Smart bots, water balloons, play offline.

@@ -12,25 +12,6 @@
     },
     {
       "app": "Water Cat Dog",
-      "finding_id": "APPLE-PRIVACY-MANIFEST-MISSING",
-      "severity": "critical",
-      "file": "addons/GMPShared/menu/gmp.json:103",
-      "reason": "False positive. The match is the Firebase plugin description in the plugin catalogue menu, which is not exported. Godot 4.7 generates PrivacyInfo.xcprivacy at iOS export from the privacy/* options of the iOS preset.",
-      "evidence": "export_presets.cfg preset.1 sets privacy/tracking_enabled, required-reason API codes and privacy/collected_data/*; Firebase is not installed. Confirm PrivacyInfo.xcprivacy in the exported Xcode project before each upload.",
-      "reviewed_by": "donutbitestudio",
-      "expires": "2027-05-31"
-    },
-    {
-      "app": "Water Cat Dog",
-      "finding_id": "APPLE-EXPORT-COMPLIANCE-MISSING",
-      "severity": "high",
-      "reason": "False positive. The key is set through the Godot iOS preset, not a committed Info.plist.",
-      "evidence": "export_presets.cfg application/additional_plist_content sets the App Store export-compliance (non-exempt encryption) plist key to false.",
-      "reviewed_by": "donutbitestudio",
-      "expires": "2027-05-31"
-    },
-    {
-      "app": "Water Cat Dog",
       "finding_id": "APPLE-5.1.1-MISSING-PRIVACY-POLICY",
       "severity": "high",
       "reason": "False positive. The scanner looks for camelCase identifiers; the GDScript code uses snake_case.",

@@ -1,0 +1,20 @@
+{
+  "build": "1.0.0 (1)",
+  "checked_on": "2026-12-07",
+  "enforce": true,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "n/a",
+    "review_notes": "pass",
+    "screenshots_match_build": "pass",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "Offline game with no login or user accounts.",
+    "live_backend": "Offline client-only game with no custom backend server; only Google Mobile Ads (AdMob + UMP) SDK is used.",
+    "account_deletion_device_test": "No account creation or sign-in exists in the app.",
+    "iap_reachable_by_reviewer": "No in-app purchases or subscriptions; monetization is ads-only (AdMob rewarded and interstitial)."
+  }
+}

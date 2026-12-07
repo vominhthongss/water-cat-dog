@@ -28,7 +28,7 @@ Phía code đã sẵn: `export_presets.cfg` có `NSUserTrackingUsageDescription`
 
 ## 2. Apple — App Privacy (Nhãn dinh dưỡng quyền riêng tư) trên App Store Connect
 
-Khớp với mục `privacy/collected_data/*` trong `export_presets.cfg` (Godot ghi vào `PrivacyInfo.xcprivacy` khi export).
+Khớp với hành vi thu thập thực tế của Google Mobile Ads SDK + UMP (xác nhận qua Xcode → Archive → **Generate Privacy Report** khi gộp `PrivacyInfo.xcprivacy` của SDK qua SPM).
 
 **Do you or your third-party partners collect data from this app?** → **Yes**
 
