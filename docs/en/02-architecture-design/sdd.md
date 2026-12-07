@@ -49,7 +49,7 @@ flowchart TD
 
     subgraph Core["Pure Domain & Rules (RefCounted)"]
         Types["GameTypes\nEnums & 10 Weapon Specs"]
-        Rules["GameRules\nBallistics / Spread / AABB / Bot AI"]
+        Rules["GameRules\nBallistics / Spread / AABB / Bot Logic"]
         Map["MapData\n6 Maps / Spawns / Cover / Bomb Sites"]
         Loc["Localization\nVI/EN Strings & user://settings.cfg"]
         Info["AppInfo\nSingle-source project.godot Metadata"]
@@ -62,7 +62,7 @@ flowchart TD
     end
 
     subgraph Controller["Simulation Controller (scenes/Main.tscn)"]
-        FPS["FpsGameController\n60Hz Physics / Ballistics / Bomb / AI / Pools"]
+        FPS["FpsGameController\n60Hz Physics / Ballistics / Bomb / Bots / Pools"]
     end
 
     subgraph UI["Presentation & Input Layer (CanvasLayer)"]
@@ -100,14 +100,14 @@ flowchart TD
 | --- | --- | --- |
 | **Scene Entry** | `scenes/Main.tscn` | Minimal root scene binding `Main` (`FpsGameController`) and child `GameUI` (`CanvasLayer`). |
 | **Core** | `scripts/core/GameTypes.gd` | Enums (`GamePhase`, `Team`, `MapMode`, `BombState`, `WeaponCategory`, `BotDifficulty`, `BotArchetype`, `BotAIState`, `HitRegion`) and specifications for all 10 weapons. |
-| **Core** | `scripts/core/GameRules.gd` | Ballistic damage/penetration/armor formulas, burst recoil lookup, dynamic spread, purchase validation, horizontal/floor AABB collision, zero-allocation segment-AABB ray test, Utility AI state transitions, difficulty tuning. |
+| **Core** | `scripts/core/GameRules.gd` | Ballistic damage/penetration/armor formulas, burst recoil lookup, dynamic spread, purchase validation, horizontal/floor AABB collision, zero-allocation segment-AABB ray test, bot state transitions, difficulty tuning. |
 | **Core** | `scripts/core/MapData.gd` | Registry for 6 maps (`dust_sector`, `cargo_dock`, `old_citadel`, `snow_outpost`, `killhouse`, `night_refinery`), props, cover spots, 10 CT & 10 T spawns per map, bomb site coordinates, patrol route builder, and lighting/color themes. |
 | **Core** | `scripts/core/Localization.gd` | Bilingual `vi`/`en` string dictionary and `ConfigFile` persistence (`user://settings.cfg`) for language, touch mode, camera sensitivity, invert X/Y, and custom Joycon layout. |
 | **Util** | `scripts/util/app_info.gd` | Reads app metadata (`name`, `short_name`, `version`, `developer`, `website`, `support_email`, `privacy_url`) from `project.godot`. |
 | **World** | `scripts/world/ProceduralTextures.gd` | Deterministically generates `128×128` matte sandstone, concrete, wood crate, corrugated metal, and `64×64` Site A/B decal `ImageTexture`s (seed `42017`). |
 | **World** | `scripts/world/ArenaBuilder.gd` | Builds themed 3D arenas, `ProceduralSkyMaterial` + `DirectionalLight3D` shadows, perimeter walls, rocks (`MultiMesh`), bomb site decals, and signature landmarks per map. |
 | **Models** | `scripts/models/ProceduralModels.gd` | Builds cached smooth meshes (rounded boxes, spline tubes, organic lofts, capsules/cylinders/spheres/tori — `0` raw `BoxMesh`) for 10 2-hand 5-finger viewmodels, CT Police Dog / T Robber Cat articulated rigs, player `SHADOWS_ONLY` shadow rig, C4 bomb, grenades, and ground weapon pickups. |
-| **Controller** | `scripts/game/FpsGameController.gd` | 60 Hz simulation loop: freeze countdown, player kinematics, camera-first shooting, AWP bolt-rescope, hold-to-charge grenades, C4 plant/defuse, Utility Bot AI, corpse cleanup + weapon drop/pickup, spectator mode, tracer/particle pools, and HUD snapshot publishing. |
+| **Controller** | `scripts/game/FpsGameController.gd` | 60 Hz simulation loop: freeze countdown, player kinematics, camera-first shooting, AWP bolt-rescope, hold-to-charge grenades, C4 plant/defuse, Bot Behavior, corpse cleanup + weapon drop/pickup, spectator mode, tracer/particle pools, and HUD snapshot publishing. |
 | **UI** | `scripts/ui/GameUI.gd` | Sharp-corner (`0px` radius) UI orchestration across Title, Settings, Tactical HUD, Buy Menu, Pause, Game Over, Pre-Match Joycon Editor, Toast notifications, and Safe Area margin synchronization. |
 | **UI** | `scripts/ui/TouchControls.gd` | Multi-touch overlay with strict left/right zone isolation, per-finger delta tracking, vector-drawn buttons, display Safe Area polling (handling 180° landscape flips), and interactive drag/scale/opacity edit mode. |
 | **UI** | `scripts/ui/CrosshairControl.gd` | Dirty-checked overlay for emerald dynamic crosshair, AWP optic scope mask/reticle, hitmarker X, grenade power charge bar, damage vignette, and flashbang whiteout. |
@@ -206,4 +206,4 @@ sequenceDiagram
 
 - **Audio Management**: 16-channel SFX pool + 1 dedicated voice announcer channel prevents voice callouts from clipping gunfire and vice versa. `set_ad_mute(true)` suspends all audio cleanly during full-screen ads.
 - **Visual Clarity & Shadows**: Balanced `ProceduralSkyMaterial` exposure (`<= 0.95`), `DirectionalLight3D` energy (`<= 1.25`), first-person viewmodels have `SHADOW_CASTING_SETTING_OFF` (no floating gun shadow), while `_player_shadow_rig` renders a faction-accurate Dog/Cat body with `SHADOW_CASTING_SETTING_SHADOWS_ONLY`.
-- **Automated Verification**: `tests/run_tests.gd` executes **344 assertions** headlessly across math, AI, UI, touch, Safe Area, 6 maps, bomb mode, kill streaks, Joycon editor, and store assets.
+- **Automated Verification**: `tests/run_tests.gd` executes **344 assertions** headlessly across math, bot logic, UI, touch, Safe Area, 6 maps, bomb mode, kill streaks, Joycon editor, and store assets.

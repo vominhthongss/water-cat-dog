@@ -14,7 +14,7 @@
 Tài liệu Đặc tả Yêu cầu Phần mềm (SRS) này định nghĩa đầy đủ các yêu cầu chức năng, yêu cầu phi chức năng, giao diện bên ngoài và ràng buộc thiết kế của **CS Cat Dog** — tựa game bắn súng góc nhìn thứ nhất (FPS) chiến thuật 3D đa nền tảng xây dựng trên Godot 4.7.2. Đây là chuẩn đối chiếu thống nhất cho đội ngũ phát triển, kiểm thử tự động (`tests/run_tests.gd`), phát hành và mở rộng tính năng về sau.
 
 ### 1.2 Phạm vi sản phẩm
-CS Cat Dog mang lại trải nghiệm bắn súng chiến thuật ngoại tuyến (offline) cùng đồng minh và kẻ địch Bot Utility-AI trên **6 bản đồ 3D có chủ đề riêng** và **2 chế độ chơi** (Đặt Bom và Đấu Đội), hỗ trợ quy mô lên đến **10v10**. Toàn bộ hình học 3D đấu trường, 10 mô hình vũ khí viewmodel, nhân vật (Chó Cảnh Sát CT & Mèo Ăn Cướp T), texture bề mặt, biểu tượng vũ khí trong Kho Vũ Khí và 22 hiệu ứng âm thanh cốt lõi đều được sinh thủ tục (procedural) lúc khởi động, kết hợp cùng 12 tệp giọng đọc thông báo theo phe dung lượng nhỏ.
+CS Cat Dog mang lại trải nghiệm bắn súng chiến thuật ngoại tuyến (offline) cùng đồng minh và kẻ địch bot trên **6 bản đồ 3D có chủ đề riêng** và **2 chế độ chơi** (Đặt Bom và Đấu Đội), hỗ trợ quy mô lên đến **10v10**. Toàn bộ hình học 3D đấu trường, 10 mô hình vũ khí viewmodel, nhân vật (Chó Cảnh Sát CT & Mèo Ăn Cướp T), texture bề mặt, biểu tượng vũ khí trong Kho Vũ Khí và 22 hiệu ứng âm thanh cốt lõi đều được sinh thủ tục (procedural) lúc khởi động, kết hợp cùng 12 tệp giọng đọc thông báo theo phe dung lượng nhỏ.
 
 Nền tảng mục tiêu:
 - **Desktop**: macOS, Windows, Linux
@@ -47,7 +47,7 @@ Nền tảng mục tiêu:
 ## 2. Mô tả Tổng quan
 
 ### 2.1 Bối cảnh sản phẩm
-CS Cat Dog là ứng dụng client độc lập, không phụ thuộc máy chủ trò chơi (zero backend). Toàn bộ mô phỏng vật lý, Bot AI, dựng hình 3D, sinh tài nguyên thủ tục, tổng hợp âm thanh và lưu trữ cài đặt đều chạy cục bộ trên thiết bị. Tích hợp mạng bên ngoài duy nhất là **Google AdMob** (chỉ trên Android/iOS) thông qua plugin Poing Studios AdMob (`v5.1.0`) phục vụ quảng cáo thưởng tự nguyện (Rewarded), quảng cáo xen kẽ có kiểm soát tại Game Over (Interstitial) và quản lý đồng ý quyền riêng tư UMP/GDPR.
+CS Cat Dog là ứng dụng client độc lập, không phụ thuộc máy chủ trò chơi (zero backend). Toàn bộ mô phỏng vật lý, bot, dựng hình 3D, sinh tài nguyên thủ tục, tổng hợp âm thanh và lưu trữ cài đặt đều chạy cục bộ trên thiết bị. Tích hợp mạng bên ngoài duy nhất là **Google AdMob** (chỉ trên Android/iOS) thông qua plugin Poing Studios AdMob (`v5.1.0`) phục vụ quảng cáo thưởng tự nguyện (Rewarded), quảng cáo xen kẽ có kiểm soát tại Game Over (Interstitial) và quản lý đồng ý quyền riêng tư UMP/GDPR.
 
 ### 2.2 Nhóm người dùng mục tiêu
 
@@ -105,8 +105,8 @@ CS Cat Dog là ứng dụng client độc lập, không phụ thuộc máy chủ
 - **FR-15 (Quy tắc kinh tế)**: Khởi đầu mỗi trận với `$3,500` (cộng thêm thưởng QC trận sau nếu có, trần `$16,000`). Hạ địch thưởng theo từng vũ khí (từ `$100` AWP đến `$1,500` Dao Karambit); kết thúc hiệp thưởng `$3,250` nếu thắng hoặc `$1,900` nếu thua.
 - **FR-16 (Kiểm tra mua sắm)**: Kho Vũ Khí (`B` hoặc nút `MUA`) kiểm tra đủ tiền, tránh mua trùng súng đang cầm, giới hạn lựu đạn (`2` quả mỗi loại) và nâng cấp Giáp Kevlar + Mũ (`$1,000` mua mới, `$350` sửa/bổ sung khi giáp `> 0`, chặn mua khi đã đầy).
 
-### 3.4 Bot AI Chiến thuật
-- **FR-17 (Máy trạng thái Utility AI)**: Bot chuyển đổi linh hoạt giữa `PATROL`, `INVESTIGATE`, `ENGAGE`, `TAKE_COVER`, `FLANK`, `RELOAD`, `BLINDED`, và `KO` dựa trên lượng máu, đạn, thời gian bị choáng, tầm nhìn LOS, trí nhớ tiếng bước chân, điểm nấp gần nhất, vai trò (`ENTRY`, `ANCHOR`, `SNIPER`) và độ khó (`RECRUIT`, `TACTICAL`, `ELITE`).
+### 3.4 Bot chiến thuật
+- **FR-17 (Máy trạng thái bot)**: Bot chuyển đổi linh hoạt giữa `PATROL`, `INVESTIGATE`, `ENGAGE`, `TAKE_COVER`, `FLANK`, `RELOAD`, `BLINDED`, và `KO` dựa trên lượng máu, đạn, thời gian bị choáng, tầm nhìn LOS, trí nhớ tiếng bước chân, điểm nấp gần nhất, vai trò (`ENTRY`, `ANCHOR`, `SNIPER`) và độ khó (`RECRUIT`, `TACTICAL`, `ELITE`).
 - **FR-18 (Trang bị & Phối hợp đội)**: Bot mang vũ khí đặc trưng theo phe (`M4A1-S`/`P90`/`AWP` cho CT; `AK-47`/`P90`/`AWP` cho T), nghe tiếng chạy trong bán kính `12.0m`, và tham gia giao tranh hai phe cũng như kiểm soát khu vực đặt bom.
 
 ### 3.5 Điều khiển, Giao diện & Tùy biến
@@ -130,7 +130,7 @@ CS Cat Dog là ứng dụng client độc lập, không phụ thuộc máy chủ
 | **NFR-02** | **Dung lượng & Tính di động** | Không dùng gói mô hình 3D/texture bên ngoài; sinh thủ tục toàn bộ 3D, texture, icon và 22 WAV SFX trong bộ nhớ; chỉ đóng gói 12 clip giọng đọc nhỏ, 2 font TTF và bộ icon đã bake. | Kiểm tra repo & dung lượng bản xuất Web. |
 | **NFR-03** | **Trải nghiệm Di động & Safe Area** | Mọi màn hình (Title, HUD, Buy Menu, Pause, Game Over, TouchControls) tự căn lề tránh vùng cắt màn hình (Dynamic Island & Home Indicator) trên cả hai chiều Landscape Left và Landscape Right. | Test tự động Safe Area trên cấu hình iPhone 15/16 Pro (`1560×720`) trong `tests/run_tests.gd`. |
 | **NFR-04** | **Bền vững vòng đời ứng dụng** | Khi app bị đưa xuống nền hoặc mất tiêu điểm lúc đang bắn, tự động `PAUSED` và hủy gồng lựu đạn/input ảo; khi mất tiêu điểm lúc đang mở Kho Vũ Khí (để xem QC Rewarded), giữ nguyên trạng thái Kho Vũ Khí. | Test `NOTIFICATION_APPLICATION_PAUSED` / `FOCUS_OUT`. |
-| **NFR-05** | **Khả năng kiểm thử tự động** | Toàn bộ toán học đạn đạo, AI, kinh tế, đa điểm cảm ứng, Safe Area iOS, 6 bản đồ, Đặt Bom, chuỗi hạ gục, UI góc vuông, Joycon Editor và cấu hình phát hành phải vượt qua kiểm thử headless (`344` assertions). | `Godot --headless --script res://tests/run_tests.gd` trả về mã thoát `0`. |
+| **NFR-05** | **Khả năng kiểm thử tự động** | Toàn bộ toán học đạn đạo, logic bot, kinh tế, đa điểm cảm ứng, Safe Area iOS, 6 bản đồ, Đặt Bom, chuỗi hạ gục, UI góc vuông, Joycon Editor và cấu hình phát hành phải vượt qua kiểm thử headless (`344` assertions). | `Godot --headless --script res://tests/run_tests.gd` trả về mã thoát `0`. |
 | **NFR-06** | **Bảo mật & Quyền riêng tư** | Game không gửi PII về máy chủ riêng; cài đặt lưu cục bộ ở `user://settings.cfg`; `export_presets.cfg` khai báo đầy đủ App Privacy (`PrivacyInfo.xcprivacy`) và `ITSAppUsesNonExemptEncryption=false`; không tồn tại tệp `.env` chứa bí mật. | Test cấu hình phát hành & kiểm duyệt Store. |
 
 ---
@@ -142,6 +142,6 @@ CS Cat Dog là ứng dụng client độc lập, không phụ thuộc máy chủ
 | **FR-01 – FR-07** (Trận đấu, Chế độ, 6 Map, Bom, Quan sát) | `FpsGameController.gd`, `MapData.gd`, `ArenaBuilder.gd` | Mục 5, 6, 7, 8, 11 |
 | **FR-08 – FR-14** (Vũ khí, Đạn đạo, Lựu đạn, Nhặt súng, Chuỗi mạng) | `GameTypes.gd`, `GameRules.gd`, `FpsGameController.gd`, `KillBadgeControl.gd`, `ProceduralModels.gd` | `_test_ak47_headshots`..`_test_segment_aabb`, test AWP/Lựu đạn/Nhặt súng/Chuỗi mạng/Rút súng |
 | **FR-15 – FR-16** (Kinh tế & Kho Vũ Khí) | `GameRules.gd`, `FpsGameController.gd`, `GameUI.gd`, `WeaponIcons.gd` | `_test_buy_economy`, `_test_weapon_icons`, test mua sắm trong trận |
-| **FR-17 – FR-18** (Bot AI) | `GameRules.gd`, `FpsGameController.gd`, `MapData.gd` | `_test_bot_utility_ai`, test sinh đội hình & đếm ngược |
+| **FR-17 – FR-18** (bot) | `GameRules.gd`, `FpsGameController.gd`, `MapData.gd` | `_test_bot_utility_ai`, test sinh đội hình & đếm ngược |
 | **FR-19 – FR-22** (Điều khiển, Joycon Editor, Cài đặt, Song ngữ) | `TouchControls.gd`, `GameUI.gd`, `Localization.gd`, `FpsGameController.gd` | `_test_localization_vi_en`, `_test_touch_joycon_math_and_controls`, macOS Ctrl+Click, Mục 2, 10, 12, 13 |
 | **FR-23 – FR-25** (AdMob & Quyền riêng tư) | `ad_manager.gd`, `app_info.gd`, `GameUI.gd`, `TacticalAudio.gd` | `_test_admob_and_release_config`, test Rewarded & Interstitial |

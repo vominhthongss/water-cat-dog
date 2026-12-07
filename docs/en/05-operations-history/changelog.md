@@ -37,7 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
   - Export presets for **Web** (static-host compatible, no threads), **Android** (`.aab`, API 24–36), and **iOS** (`.ipa`, iOS 15.0+, `PrivacyInfo.xcprivacy`).
   - Headless SVG-to-PNG icon/graphic baker (`tools/bake_store_icons.gd`) and store listing / privacy templates (`store/`).
 - **Automated Verification**:
-  - Headless test suite (`tests/run_tests.gd`) expanded to **344 assertions** covering rules, physics, AI, UI, touch, Safe Area, maps, bomb mode, streaks, Joycon editor, and release compliance.
+  - Headless test suite (`tests/run_tests.gd`) expanded to **344 assertions** covering rules, physics, bot logic, UI, touch, Safe Area, maps, bomb mode, streaks, Joycon editor, and release compliance.
 
 ### Fixed
 - Eliminated 1-frame flick-shot lag and pre-shot recoil deflection on scoped stationary AWP shots.

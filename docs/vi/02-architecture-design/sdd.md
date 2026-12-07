@@ -49,7 +49,7 @@ flowchart TD
 
     subgraph Core["Lớp Nghiệp vụ Thuần (RefCounted)"]
         Types["GameTypes\nEnums & Thông số 10 Vũ khí"]
-        Rules["GameRules\nĐạn đạo / Spread / AABB / Bot AI"]
+        Rules["GameRules\nĐạn đạo / Spread / AABB / Bot Logic"]
         Map["MapData\n6 Bản đồ / Spawns / Cover / Bomb Sites"]
         Loc["Localization\nSong ngữ VI/EN & user://settings.cfg"]
         Info["AppInfo\nĐọc metadata duy nhất từ project.godot"]
@@ -62,7 +62,7 @@ flowchart TD
     end
 
     subgraph Controller["Bộ điều khiển Mô phỏng (scenes/Main.tscn)"]
-        FPS["FpsGameController\nVòng lặp 60Hz / Đạn đạo / Bom C4 / AI / Pools"]
+        FPS["FpsGameController\nVòng lặp 60Hz / Đạn đạo / Bom C4 / Bot / Pools"]
     end
 
     subgraph UI["Lớp Giao diện & Cảm ứng (CanvasLayer)"]
@@ -100,14 +100,14 @@ flowchart TD
 | --- | --- | --- |
 | **Scene gốc** | `scenes/Main.tscn` | Scene tối giản gắn node gốc `Main` (`FpsGameController`) và node con `GameUI` (`CanvasLayer`). |
 | **Core** | `scripts/core/GameTypes.gd` | Khai báo enum (`GamePhase`, `Team`, `MapMode`, `BombState`, `WeaponCategory`, `BotDifficulty`, `BotArchetype`, `BotAIState`, `HitRegion`) và thông số 10 vũ khí. |
-| **Core** | `scripts/core/GameRules.gd` | Công thức sát thương đạn đạo/xuyên tường/giáp, mẫu độ giật, độ tản đạn động, kiểm tra mua đồ, va chạm ngang/sàn AABB, kiểm tra đoạn-AABB zero-allocation, máy trạng thái Bot AI và thông số độ khó. |
+| **Core** | `scripts/core/GameRules.gd` | Công thức sát thương đạn đạo/xuyên tường/giáp, mẫu độ giật, độ tản đạn động, kiểm tra mua đồ, va chạm ngang/sàn AABB, kiểm tra đoạn-AABB zero-allocation, máy trạng thái bot và thông số độ khó. |
 | **Core** | `scripts/core/MapData.gd` | Danh mục 6 bản đồ (`dust_sector`, `cargo_dock`, `old_citadel`, `snow_outpost`, `killhouse`, `night_refinery`), vật cản, điểm nấp, 10 điểm spawn CT & 10 T cho mỗi map, tọa độ Site A/B, lộ trình tuần tra và bảng màu môi trường. |
 | **Core** | `scripts/core/Localization.gd` | Từ điển song ngữ `vi`/`en` và lưu cấu hình `ConfigFile` (`user://settings.cfg`) cho ngôn ngữ, chế độ cảm ứng, độ nhạy camera, nghịch đảo X/Y và bố cục Joycon tùy chỉnh. |
 | **Util** | `scripts/util/app_info.gd` | Đọc thông tin nhận diện ứng dụng (`name`, `short_name`, `version`, `developer`, `website`, `support_email`, `privacy_url`) từ `project.godot`. |
 | **World** | `scripts/world/ProceduralTextures.gd` | Sinh tất định texture `128×128` matte (đá sa thạch, bê tông, thùng gỗ, thép container) và decal Site A/B `64×64` (seed `42017`). |
 | **World** | `scripts/world/ArenaBuilder.gd` | Dựng đấu trường 3D theo chủ đề, `ProceduralSkyMaterial` + ánh sáng mặt trời đổ bóng, tường biên, đá môi trường (`MultiMesh`), decal khu đặt bom và công trình đặc trưng cho từng bản đồ. |
 | **Models** | `scripts/models/ProceduralModels.gd` | Dựng và cache lưới bo tròn (rounded box, spline tube, organic loft, capsule/cylinder/sphere/torus — `0` `BoxMesh` thô) cho 10 viewmodel 2 tay 5 ngón, rig Chó Cảnh Sát CT / Mèo Ăn Cướp T, bóng nhân vật `SHADOWS_ONLY`, bom C4, lựu đạn và vũ khí rơi trên đất. |
-| **Controller** | `scripts/game/FpsGameController.gd` | Vòng lặp mô phỏng 60 Hz: đếm ngược 3s, vật lý di chuyển, đồng bộ camera trước khi bắn, chu trình lên đạn & tự ngắm lại AWP, gồng ném lựu đạn, đặt/gỡ C4, Bot AI, dọn xác & nhặt đổi súng, chế độ quan sát, pool tracer/particle và phát snapshot HUD. |
+| **Controller** | `scripts/game/FpsGameController.gd` | Vòng lặp mô phỏng 60 Hz: đếm ngược 3s, vật lý di chuyển, đồng bộ camera trước khi bắn, chu trình lên đạn & tự ngắm lại AWP, gồng ném lựu đạn, đặt/gỡ C4, bot, dọn xác & nhặt đổi súng, chế độ quan sát, pool tracer/particle và phát snapshot HUD. |
 | **UI** | `scripts/ui/GameUI.gd` | Điều phối giao diện góc vuông `0px`: Title, Cài đặt, HUD chiến đấu, Kho Vũ Khí, Pause, Game Over, Trình chỉnh sửa Joycon trước trận, Toast và căn lề Safe Area. |
 | **UI** | `scripts/ui/TouchControls.gd` | Lớp cảm ứng đa điểm tách vùng trái/phải, tính delta từng ngón tay, vẽ nút vector, theo dõi Safe Area (bắt cả xoay ngang 180°), và chế độ kéo/chỉnh cỡ/độ mờ tương tác. |
 | **UI** | `scripts/ui/CrosshairControl.gd` | Lớp vẽ có dirty-check cho tâm ngắm động màu ngọc, ống ngắm AWP, hitmarker X, thanh lực gồng lựu đạn, viền sát thương và hiệu ứng chói trắng Flashbang. |
@@ -206,4 +206,4 @@ sequenceDiagram
 
 - **Quản lý Âm thanh**: Pool 16 kênh SFX tách biệt khỏi kênh `VoiceAnnouncerPlayer` giúp giọng đọc chuỗi hạ gục không làm cắt tiếng súng và ngược lại. `set_ad_mute(true)` tắt toàn bộ âm thanh sạch sẽ khi mở quảng cáo toàn màn hình.
 - **Độ rõ hình ảnh & Bóng đổ**: Cân bằng phơi sáng `ProceduralSkyMaterial` (`<= 0.95`) và nắng `DirectionalLight3D` (`<= 1.25`); viewmodel góc nhìn thứ nhất tắt đổ bóng (`SHADOW_CASTING_SETTING_OFF` để tránh bóng súng lơ lửng), trong khi `_player_shadow_rig` dựng thân Chó/Mèo chuẩn phe với `SHADOW_CASTING_SETTING_SHADOWS_ONLY`.
-- **Kiểm thử tự động**: `tests/run_tests.gd` chạy **344 assertions** ở chế độ headless bao phủ toán học, AI, UI, cảm ứng, Safe Area, 6 bản đồ, Đặt Bom, chuỗi hạ gục, Joycon Editor và tài nguyên Store.
+- **Kiểm thử tự động**: `tests/run_tests.gd` chạy **344 assertions** ở chế độ headless bao phủ toán học, logic bot, UI, cảm ứng, Safe Area, 6 bản đồ, Đặt Bom, chuỗi hạ gục, Joycon Editor và tài nguyên Store.

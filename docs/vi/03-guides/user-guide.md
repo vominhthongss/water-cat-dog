@@ -8,7 +8,7 @@
 
 ## 1. Chào mừng đến với CS Cat Dog
 
-**CS Cat Dog** là tựa game bắn súng chiến thuật 3D ngoại tuyến (offline) tối ưu cho cả **Máy tính** (Chuột & Bàn phím) và **Điện thoại / Trình duyệt di động** (Joycon cảm ứng đa điểm). Hãy chọn phe, chọn 1 trong 6 đấu trường, thiết lập quân số lên tới **10v10**, làm chủ độ giật và lựu đạn gồng lực để đánh bại đội hình Bot AI thông minh qua các trận đấu 5 hiệp.
+**CS Cat Dog** là tựa game bắn súng chiến thuật 3D ngoại tuyến (offline) tối ưu cho cả **Máy tính** (Chuột & Bàn phím) và **Điện thoại / Trình duyệt di động** (Joycon cảm ứng đa điểm). Hãy chọn phe, chọn 1 trong 6 đấu trường, thiết lập quân số lên tới **10v10**, làm chủ độ giật và lựu đạn gồng lực để đánh bại đội hình bot thông minh qua các trận đấu 5 hiệp.
 
 ---
 
@@ -25,7 +25,7 @@ Trước khi nhấn **BẮT ĐẦU TRẬN ĐẤU**, bạn có thể tùy chỉnh
 3. **Chọn Phe**:
    - **Chó Cảnh Sát (`CT`)**: Khởi đầu với súng trường giảm thanh `M4A1-S` + `USP-S`.
    - **Mèo Ăn Cướp (`T`)**: Khởi đầu với `AK-47` uy lực cao + `USP-S`.
-4. **Độ khó Bot AI**:
+4. **Độ khó Bot**:
    - **Tân binh (Recruit)**: Phản xạ chậm (`0.58s`), độ chính xác thấp, 90 máu.
    - **Chiến thuật (Tactical)**: Cân bằng (`0.34s`), biết nấp và bắn loạt, 100 máu.
    - **Tinh nhuệ (Elite)**: Phản xạ sắc bén (`0.19s`), đánh bọc sườn mạnh, tỉ lệ bắn đầu cao, 110 máu.

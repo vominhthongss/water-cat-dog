@@ -1,13 +1,13 @@
-# Test Cases: S02 — Bot Utility AI & Match Loop
+# Test Cases: S02 — Bot Logic & Match Loop
 
-- **Story:** S02 — Bot Utility AI & Match Loop (`GameRules.gd`, `FpsGameController.gd`)
+- **Story:** S02 — Bot Logic & Match Loop (`GameRules.gd`, `FpsGameController.gd`)
 - **Story Type:** Logic + Integration
-- **Evidence/Output Location:** `production/qa/test-cases/s02-bot-ai-match-loop-cases.md` (Manual AC Walk log; hỗ trợ bổ sung bởi `tests/run_tests.gd`)
+- **Evidence/Output Location:** `production/qa/test-cases/s02-bot-logic-match-loop-cases.md` (Manual AC Walk log; hỗ trợ bổ sung bởi `tests/run_tests.gd`)
 - **Gate Level:** WAIVED — Manual AC Walk (`qa.level: minimal`)
 
 ---
 
-## TC-S02-01: Trạng thái Bot AI `BLINDED` khi trúng Flashbang
+## TC-S02-01: Trạng thái bot `BLINDED` khi trúng Flashbang
 
 - **Preconditions:**
   - Vào trận đấu chế độ `TEAM_BATTLE` hoặc `BOMB` với bot địch đang hoạt động.
@@ -27,7 +27,7 @@
 
 ---
 
-## TC-S02-02: Trạng thái Bot AI `RELOAD` và `TAKE_COVER` khi giao tranh
+## TC-S02-02: Trạng thái bot `RELOAD` và `TAKE_COVER` khi giao tranh
 
 - **Preconditions:**
   - Vào trận đấu tại bản đồ có nhiều vật cản/góc nấp (`dust_sector` hoặc `cargo_dock`), chọn độ khó `TACTICAL` hoặc `ELITE`.

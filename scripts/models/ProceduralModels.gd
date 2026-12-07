@@ -1562,7 +1562,7 @@ static func _apply_skinned_bot_model(rig: Dictionary, model: Node3D) -> void:
 	for si in range(mesh.get_surface_count()):
 		var smat: Material = mesh.surface_get_material(si)
 		var sname: String = smat.resource_name if smat != null else ""
-		# Colors come from the GLB materials; armor/visor get a per-bot copy for hit flash and AI visor cues
+		# Colors come from the GLB materials; armor/visor get a per-bot copy for hit flash and bot state visor cues
 		if smat is StandardMaterial3D and (sname == BOT_SURFACE_ARMOR or sname == BOT_SURFACE_VISOR):
 			var own_mat: StandardMaterial3D = smat.duplicate()
 			body_mi.set_surface_override_material(si, own_mat)

@@ -14,7 +14,7 @@
 | Story | Type | Automated Required | Manual Required | Gate / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
 | **S01 — Core Combat, Ballistics & Economy** (`GameRules.gd`, `GameTypes.gd`, `FpsGameController.gd`) | Logic | WAIVED (`qa.level: minimal`; có sẵn `tests/run_tests.gd`) | Walk AC thủ công | Manual AC walk |
-| **S02 — Bot Utility AI & Match Loop** (`GameRules.gd`, `FpsGameController.gd`) | Logic + Integration | WAIVED (`qa.level: minimal`; có sẵn `tests/run_tests.gd`) | Walk AC thủ công | Manual AC walk |
+| **S02 — Bot Logic & Match Loop** (`GameRules.gd`, `FpsGameController.gd`) | Logic + Integration | WAIVED (`qa.level: minimal`; có sẵn `tests/run_tests.gd`) | Walk AC thủ công | Manual AC walk |
 | **S03 — Maps, Collision & World Rendering** (`MapData.gd`, `ArenaBuilder.gd`, `ProceduralTextures.gd`) | Integration | WAIVED (`qa.level: minimal`; có sẵn `tests/run_tests.gd`, `tests/zfight_scan.gd`) | Walk AC thủ công | Manual AC walk |
 | **S04 — Models & Bot Skins** (`ProceduralModels.gd`, `BotSkinSync.gd`, `assets/models/*.glb`) | Visual/Feel | — | Kiểm tra trực quan & cảm giác | **BLOCKING:** Retained screenshot trong `production/qa/evidence/s04-models-skins/` + Lead sign-off |
 | **S05 — HUD, Menus & Touch Controls** (`GameUI.gd`, `TouchControls.gd`, `CrosshairControl.gd`, `RadarControl.gd`, `KillBadgeControl.gd`, `WeaponIcons.gd`, `UiFonts.gd`, `UiPalette.gd`) | UI | — | Kiểm tra UI/HUD & Touch mobile | **BLOCKING:** Retained screenshot mọi màn hình trong `production/qa/evidence/s05-ui-touch/` |
@@ -32,10 +32,10 @@
 
 ## 3. Phạm vi Manual QA (Manual QA Scope — 4 phiên, ~2.5 giờ)
 
-1. **Phiên 1 (~45 phút) — S01 & S02 (Combat, Economy & Bot AI)**
+1. **Phiên 1 (~45 phút) — S01 & S02 (Combat, Economy & Bot)**
    - Vũ khí (AK-47, AWP hip/scoped, USP-S): sát thương headshot (có/không mũ), wallbang AWP, recoil pattern, dynamic spread (đứng/chạy/ngồi).
    - Kinh tế mua đồ: kiểm tra đủ/thiếu tiền, trừ tiền chính xác, trang bị vũ khí sau khi mua.
-   - Bot Utility AI & Match Loop: trạng thái `BLINDED`, `RELOAD`, `COVER`, hành vi theo archetype/difficulty, spawn/respawn, điều kiện kết thúc round/trận.
+   - Bot Logic & Match Loop: trạng thái `BLINDED`, `RELOAD`, `COVER`, hành vi theo archetype/difficulty, spawn/respawn, điều kiện kết thúc round/trận.
 2. **Phiên 2 (~30 phút) — S03 & S04 (Maps, Collision & Models/Skins)**
    - Va chạm ngang AABB, raycast/segment AABB qua thùng gỗ/tường bê tông, ánh sáng bản đồ, không xuyên tường/kẹt nhân vật, không z-fighting.
    - Model mèo/chó (rifle/sniper), đồng bộ skin bot, animation/VFX ngắm bắn. Lưu ảnh chứng cứ vào `production/qa/evidence/s04-models-skins/`.

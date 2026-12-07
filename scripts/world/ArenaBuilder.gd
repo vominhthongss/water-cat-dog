@@ -407,7 +407,7 @@ static func _add_cyl(parent: Node3D, rt: float, rb: float, h: float, pos: Vector
 
 # ---------------------------------------------------------------------------
 # Water Cat Dog: đồ vật theo bối cảnh. Hình dạng nằm gọn trong khung va chạm (w x h x d) của prop
-# nên bố cục, chỗ núp và bot AI giữ nguyên như map cũ.
+# nên bố cục, chỗ núp và đường đi của bot giữ nguyên như map cũ.
 # ---------------------------------------------------------------------------
 
 static var _style_mats: Dictionary = {}

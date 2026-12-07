@@ -83,7 +83,7 @@
 
 ---
 
-## 4. Tra cứu Bot AI (`GameRules` & `GameTypes`)
+## 4. Tra cứu bot (`GameRules` & `GameTypes`)
 
 ### 4.1 Thông số theo Độ khó (`get_difficulty_tuning`)
 

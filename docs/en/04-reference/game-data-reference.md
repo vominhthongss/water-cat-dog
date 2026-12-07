@@ -85,7 +85,7 @@ All 10 weapons across 5 slots:
 
 ---
 
-## 4. Bot AI Reference (`GameRules` & `GameTypes`)
+## 4. Bot Reference (`GameRules` & `GameTypes`)
 
 ### 4.1 Difficulty Tuning (`get_difficulty_tuning`)
 

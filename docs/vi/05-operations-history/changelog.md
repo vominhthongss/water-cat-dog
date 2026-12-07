@@ -37,7 +37,7 @@ Mọi thay đổi đáng chú ý của **CS Cat Dog // Tactical Bot FPS** đư�
   - Preset xuất bản cho **Web** (tương thích static host, không threads), **Android** (`.aab`, API 24–36) và **iOS** (`.ipa`, iOS 15.0+, `PrivacyInfo.xcprivacy`).
   - Công cụ headless bake toàn bộ bộ icon & banner (`tools/bake_store_icons.gd`) cùng mẫu mô tả Store / Chính sách bảo mật (`store/`).
 - **Kiểm thử Tự động**:
-  - Mở rộng bộ test headless (`tests/run_tests.gd`) lên **344 assertions** bao phủ luật chơi, vật lý, AI, UI, cảm ứng, Safe Area, 6 bản đồ, Đặt Bom, chuỗi hạ gục, Joycon Editor và tài nguyên phát hành.
+  - Mở rộng bộ test headless (`tests/run_tests.gd`) lên **344 assertions** bao phủ luật chơi, vật lý, logic bot, UI, cảm ứng, Safe Area, 6 bản đồ, Đặt Bom, chuỗi hạ gục, Joycon Editor và tài nguyên phát hành.
 
 ### Đã sửa lỗi (Fixed)
 - Triệt tiêu độ trễ 1 frame khi vẩy tâm và lỗi lệch giật trước phát bắn đầu của AWP khi đang mở ống ngắm đứng yên.

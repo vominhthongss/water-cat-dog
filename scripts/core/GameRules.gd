@@ -361,3 +361,145 @@ static func intersect_segment_aabb(p1: Vector3, p2: Vector3, box: Dictionary) ->
 			return -1.0
 
 	return tmin
+
+# ===== Bot: tìm đường, tầm nhìn, độ lệch đạn =====
+
+## Lưới tìm đường phủ mặt đất (y = 0). Ô 0.5m, nở hộp va chạm theo bán kính bot.
+const NAV_CELL: float = 0.5
+const NAV_AGENT_RADIUS: float = 0.42
+const NAV_BODY_HEIGHT: float = 1.8
+const NAV_STEP_HEIGHT: float = 0.3
+
+static func nav_world_to_cell(p: Vector3, half_size: float, cell: float, n: int) -> Vector2i:
+	return Vector2i(
+		clampi(int(floor((p.x + half_size) / cell)), 0, n - 1),
+		clampi(int(floor((p.z + half_size) / cell)), 0, n - 1)
+	)
+
+static func nav_cell_to_world(c: Vector2i, half_size: float, cell: float) -> Vector3:
+	return Vector3((float(c.x) + 0.5) * cell - half_size, 0.0, (float(c.y) + 0.5) * cell - half_size)
+
+static func build_nav_grid(colliders: Array, half_size: float, cell: float = NAV_CELL) -> AStarGrid2D:
+	var n: int = int(ceil(half_size * 2.0 / cell))
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, n, n)
+	grid.cell_size = Vector2(cell, cell)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	grid.update()
+	var r: float = NAV_AGENT_RADIUS
+	for box in colliders:
+		# Bỏ qua vật thấp bước qua được và vật treo trên đầu (vd. xà ngang cổng vòm)
+		if float(box["max_y"]) <= NAV_STEP_HEIGHT or float(box["min_y"]) >= NAV_BODY_HEIGHT:
+			continue
+		var min_x: float = float(box["min_x"]) - r
+		var max_x: float = float(box["max_x"]) + r
+		var min_z: float = float(box["min_z"]) - r
+		var max_z: float = float(box["max_z"]) + r
+		var c0: Vector2i = nav_world_to_cell(Vector3(min_x, 0.0, min_z), half_size, cell, n)
+		var c1: Vector2i = nav_world_to_cell(Vector3(max_x, 0.0, max_z), half_size, cell, n)
+		for cx in range(c0.x, c1.x + 1):
+			for cz in range(c0.y, c1.y + 1):
+				var w: Vector3 = nav_cell_to_world(Vector2i(cx, cz), half_size, cell)
+				if w.x >= min_x and w.x <= max_x and w.z >= min_z and w.z <= max_z:
+					grid.set_point_solid(Vector2i(cx, cz), true)
+	return grid
+
+## Ô trống gần nhất (tìm theo vòng). Trả về (-1, -1) nếu không có.
+static func nav_nearest_free(grid: AStarGrid2D, c: Vector2i, max_ring: int = 6) -> Vector2i:
+	if grid.is_in_boundsv(c) and not grid.is_point_solid(c):
+		return c
+	for ring in range(1, max_ring + 1):
+		for dx in range(-ring, ring + 1):
+			for dz in range(-ring, ring + 1):
+				if absi(dx) != ring and absi(dz) != ring:
+					continue
+				var p := Vector2i(c.x + dx, c.y + dz)
+				if grid.is_in_boundsv(p) and not grid.is_point_solid(p):
+					return p
+	return Vector2i(-1, -1)
+
+## Đoạn thẳng giữa hai ô có đi thẳng được không (không cắt ô đặc).
+static func nav_line_clear(grid: AStarGrid2D, a: Vector2i, b: Vector2i) -> bool:
+	var dx: float = float(b.x - a.x)
+	var dz: float = float(b.y - a.y)
+	var steps: int = int(ceil(maxf(absf(dx), absf(dz)) * 2.0))
+	if steps <= 0:
+		return true
+	for i in range(1, steps + 1):
+		var t: float = float(i) / float(steps)
+		var p := Vector2i(int(round(float(a.x) + dx * t)), int(round(float(a.y) + dz * t)))
+		if not grid.is_in_boundsv(p) or grid.is_point_solid(p):
+			return false
+	return true
+
+## Đường đi trên mặt đất từ `from` tới `to`, đã kéo thẳng (bỏ điểm thừa). Rỗng nếu không tìm được.
+static func find_nav_path(grid: AStarGrid2D, from: Vector3, to: Vector3, half_size: float, cell: float = NAV_CELL) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	var n: int = grid.region.size.x
+	var goal_raw: Vector2i = nav_world_to_cell(to, half_size, cell, n)
+	var s: Vector2i = nav_nearest_free(grid, nav_world_to_cell(from, half_size, cell, n))
+	var g: Vector2i = nav_nearest_free(grid, goal_raw)
+	if s.x < 0 or g.x < 0:
+		return result
+	var ids: Array[Vector2i] = grid.get_id_path(s, g, true)
+	if ids.is_empty():
+		return result
+	# Kéo thẳng: từ mỗi mốc, nhảy tới ô xa nhất còn nhìn thẳng thấy được
+	var anchor: int = 0
+	while anchor < ids.size() - 1:
+		var next: int = anchor + 1
+		for j in range(ids.size() - 1, anchor + 1, -1):
+			if nav_line_clear(grid, ids[anchor], ids[j]):
+				next = j
+				break
+		result.append(nav_cell_to_world(ids[next], half_size, cell))
+		anchor = next
+	if result.is_empty():
+		result.append(nav_cell_to_world(ids[ids.size() - 1], half_size, cell))
+	if g == goal_raw and ids[ids.size() - 1] == g:
+		result[result.size() - 1] = Vector3(to.x, 0.0, to.z)
+	return result
+
+## Bot chỉ thấy mục tiêu trong góc nhìn phía trước, hoặc khi mục tiêu sát bên.
+static func is_in_view_cone(yaw: float, from: Vector3, to: Vector3, half_fov_rad: float, near_radius: float) -> bool:
+	var dx: float = to.x - from.x
+	var dz: float = to.z - from.z
+	if dx * dx + dz * dz <= near_radius * near_radius:
+		return true
+	return absf(angle_difference(yaw, atan2(dx, dz))) <= half_fov_rad
+
+## Độ lệch đạn của bot: mục tiêu chạy càng nhanh càng khó trúng, mấy phát đầu dễ hụt, ở xa lệch thêm (trừ bắn tỉa).
+static func compute_bot_aim_error(base_err: float, dist: float, target_speed: float, shots_on_target: int, is_sniper: bool) -> float:
+	var speed_mul: float = 1.0 + clampf(target_speed / 5.0, 0.0, 1.4) * 0.9
+	var warm_mul: float = 1.0 + 0.8 * float(maxi(0, 3 - shots_on_target)) / 3.0
+	var dist_mul: float = 1.0
+	if not is_sniper:
+		dist_mul = 1.0 + clampf((dist - 20.0) / 30.0, 0.0, 0.6)
+	return base_err * speed_mul * warm_mul * dist_mul
+
+static func _flat_dir(from: Vector3, to: Vector3) -> Vector3:
+	var d := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	if d.length_squared() < 0.0001:
+		return Vector3(0.0, 0.0, 1.0)
+	return d.normalized()
+
+## Điểm đánh vòng: lệch sang hông mục tiêu (side = ±1), hơi lùi về phía bot.
+static func compute_flank_point(bot_pos: Vector3, threat_pos: Vector3, side: float, offset: float) -> Vector3:
+	var dir: Vector3 = _flat_dir(bot_pos, threat_pos)
+	var perp := Vector3(-dir.z, 0.0, dir.x) * side
+	return threat_pos + perp * offset - dir * 2.0
+
+## Bắn tỉa bị áp sát: lùi ra xa và né sang ngang.
+static func compute_sniper_fallback_point(bot_pos: Vector3, threat_pos: Vector3, side: float) -> Vector3:
+	var dir: Vector3 = _flat_dir(bot_pos, threat_pos)
+	var perp := Vector3(-dir.z, 0.0, dir.x) * side
+	return bot_pos - dir * 8.0 + perp * 3.0
+
+static func has_cover_within(spots: Array, pos: Vector3, radius: float) -> bool:
+	for c in spots:
+		var cv: Vector3 = c
+		if Vector2(cv.x - pos.x, cv.z - pos.z).length() <= radius:
+			return true
+	return false

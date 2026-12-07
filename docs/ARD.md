@@ -10,7 +10,7 @@
 
 ## 1. Mục tiêu Kiến trúc & Yêu cầu Phi chức năng (NFR)
 
-1. **Zero-Asset Dependency cho 3D & Audio**: Toàn bộ mô hình 3D (10 vũ khí viewmodel, mô hình vũ khí rơi trên đất, Bot AI, bản đồ Dust Sector), texture (sandstone, concrete, wood, metal) và 16 hiệu ứng âm thanh WAV đều được sinh thủ tục (procedural) lúc khởi động — giúp gói build Web/Mobile cực nhẹ và không phụ thuộc asset bản quyền ngoài.
+1. **Zero-Asset Dependency cho 3D & Audio**: Toàn bộ mô hình 3D (10 vũ khí viewmodel, mô hình vũ khí rơi trên đất, bot, bản đồ Dust Sector), texture (sandstone, concrete, wood, metal) và 16 hiệu ứng âm thanh WAV đều được sinh thủ tục (procedural) lúc khởi động — giúp gói build Web/Mobile cực nhẹ và không phụ thuộc asset bản quyền ngoài.
 2. **Đa nền tảng Input an toàn (Desktop + Mobile Native + Mobile Web)**:
    - Desktop: Mouse Pointer Lock + bàn phím (`WASD`, `Ctrl`/`C`, `Space`, `1-5`, `G`/`F`, `E`, `R`, `B`, `Esc`), kèm xử lý tương thích macOS (`Ctrl + Click` remapped thành `MOUSE_BUTTON_RIGHT`).
    - Mobile / Touch: Hệ thống Joycon & nút cảm ứng biểu tượng vector (không chữ), tách vùng đa điểm nghiêm ngặt (trái di chuyển, phải ngắm & thao tác), ẩn toàn bộ phím tắt desktop (`[B]`, `[Esc]`, `[1]`–`[5]`, `[E]`, `RMB`), chặn hoàn toàn sự kiện chuột giả lập từ trình duyệt di động.
@@ -20,7 +20,7 @@
 4. **Monetization cân bằng, bảo vệ Retention**:
    - Không dùng Banner (màn hình ngang diện tích hẹp, dễ bấm nhầm, tốn RAM WebView).
    - Tập trung **Rewarded** (tự nguyện) + **Interstitial** có kiểm soát tại điểm dừng Game Over.
-5. **Kiểm thử tự động Headless**: Toàn bộ logic đạn đạo, AI, kinh tế, đa điểm cảm ứng, lựu đạn, rơi/nhặt súng và cấu hình phát hành được kiểm chứng tự động qua `tests/run_tests.gd`.
+5. **Kiểm thử tự động Headless**: Toàn bộ logic đạn đạo, logic bot, kinh tế, đa điểm cảm ứng, lựu đạn, rơi/nhặt súng và cấu hình phát hành được kiểm chứng tự động qua `tests/run_tests.gd`.
 
 ---
 
@@ -35,7 +35,7 @@ flowchart TD
 
     subgraph Core["Pure Domain & Rules (RefCounted)"]
         Types["GameTypes\nWeapons / Enums"]
-        Rules["GameRules\nBallistics / Spread / AABB / Bot AI"]
+        Rules["GameRules\nBallistics / Spread / AABB / Bot Logic"]
         Map["MapData\nColliders / Spawns / Cover"]
         Loc["Localization\nVI/EN + settings.cfg"]
     end
@@ -80,12 +80,12 @@ flowchart TD
 | Lớp          | File                                                                  | Trách nhiệm chính                                                                                                                                                               |
 | ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Core**     | `scripts/core/GameTypes.gd`                                           | Định nghĩa enum (`GamePhase`, `WeaponCategory`, `BotDifficulty`, `BotArchetype`, `BotAIState`, `HitRegion`) và thông số 10 vũ khí.                                              |
-| **Core**     | `scripts/core/GameRules.gd`                                           | Tính sát thương đạn đạo/xuyên tường/giáp, pattern độ giật, độ tản đạn động, va chạm AABB zero-allocation, kiểm tra kinh tế mua đồ và máy trạng thái Bot AI.                     |
+| **Core**     | `scripts/core/GameRules.gd`                                           | Tính sát thương đạn đạo/xuyên tường/giáp, pattern độ giật, độ tản đạn động, va chạm AABB zero-allocation, kiểm tra kinh tế mua đồ và máy trạng thái bot.                     |
 | **Core**     | `scripts/core/MapData.gd`                                             | Dữ liệu hình học Dust Sector, danh sách collider AABB, điểm spawn, lộ trình tuần tra và các vị trí nấp (`COVER_SPOTS`).                                                         |
 | **Core**     | `scripts/core/Localization.gd`                                        | Quản lý chuỗi song ngữ VI/EN và lưu cài đặt người dùng (`user://settings.cfg`).                                                                                                 |
 | **World**    | `scripts/world/ProceduralTextures.gd`, `ArenaBuilder.gd`              | Sinh texture thủ tục và dựng đấu trường 3D, ánh sáng mặt trời/bầu trời (`ProceduralSkyMaterial`), bóng đổ, tảng đá sa mạc (`MultiMesh`).                                        |
 | **Models**   | `scripts/models/ProceduralModels.gd`                                  | Dựng mô hình bo tròn 3D (không dùng raw `BoxMesh`) cho 10 viewmodel, Bot rig, lựu đạn và vũ khí rơi trên đất (`build_world_weapon_pickup`), kèm cache mesh/material dùng chung. |
-| **Game**     | `scripts/game/FpsGameController.gd`                                   | Vòng lặp mô phỏng FPS 60Hz: di chuyển người chơi, bắn súng, nạp đạn, gồng ném lựu đạn, Bot AI, rơi & nhặt đổi súng, pool tracer/particle và phát snapshot HUD.                  |
+| **Game**     | `scripts/game/FpsGameController.gd`                                   | Vòng lặp mô phỏng FPS 60Hz: di chuyển người chơi, bắn súng, nạp đạn, gồng ném lựu đạn, bot, rơi & nhặt đổi súng, pool tracer/particle và phát snapshot HUD.                  |
 | **UI**       | `scripts/ui/GameUI.gd`                                                | Giao diện Title, HUD chiến đấu, Kho Vũ Khí, Pause, Game Over, thông báo đổi súng, Toast và thích ứng bố cục Desktop ↔ Mobile.                                                   |
 | **UI**       | `scripts/ui/TouchControls.gd`                                         | Bộ điều khiển cảm ứng đa điểm độc lập theo từng `finger_id`, biểu tượng vector thuần (Fire, Jump, Crouch, Reload, Scope, Pickup/Swap, HE, Flash).                               |
 | **UI**       | `scripts/ui/CrosshairControl.gd`, `RadarControl.gd`, `WeaponIcons.gd` | Vẽ tâm ngắm động, ống ngắm AWP, thanh lực gồng lựu đạn, hiệu ứng chói/sát thương, ra-đa chiến thuật và thumbnail vũ khí.                                                        |
@@ -113,7 +113,7 @@ flowchart TD
   - **PC**: Giữ `G` / `F` hoặc giữ Chuột trái khi đang cầm slot `4`/`5` → thả để ném; bấm Chuột phải hoặc đổi slot để hủy an toàn.
   - **Mobile**: Giữ nút biểu tượng `HE` / `Flash` (hoặc nút `Fire` khi cầm lựu đạn) → thả để ném; hiển thị đồng thời vòng cung lực quanh nút và thanh lực dưới tâm ngắm.
 
-### 3.3. Bot AI, Loại bỏ Xác & Rơi/Nhặt đổi Vũ khí
+### 3.3. bot, Loại bỏ Xác & Rơi/Nhặt đổi Vũ khí
 
 - **Hành vi khi Bot bị hạ gục**:
   - Tắt toàn bộ hitbox `Area3D` và tia laser ngay lập tức.
@@ -179,7 +179,7 @@ Chạy headless không cần mở GUI (hiện gồm **170 assertions**):
 HOME=/tmp/godot_home /Applications/Godot.app/Contents/MacOS/Godot --headless --path /Users/minhthong/code/water-cat-dog --script res://tests/run_tests.gd
 ```
 
-Bao phủ: đạn đạo & xuyên tường, pattern giật, spread động & độ chính xác AWP, kinh tế mua đồ, va chạm AABB, Utility AI Bot, đa ngôn ngữ VI/EN, icon vũ khí, cấu hình AdMob & release assets, đa điểm TouchControls, crouch-fire macOS, gồng ném lựu đạn xa, bot chết rơi súng & nhặt đổi, và cache UI StyleBox.
+Bao phủ: đạn đạo & xuyên tường, pattern giật, spread động & độ chính xác AWP, kinh tế mua đồ, va chạm AABB, bot, đa ngôn ngữ VI/EN, icon vũ khí, cấu hình AdMob & release assets, đa điểm TouchControls, crouch-fire macOS, gồng ném lựu đạn xa, bot chết rơi súng & nhặt đổi, và cache UI StyleBox.
 
 ### 6.2. Xuất bản Web / Mobile
 

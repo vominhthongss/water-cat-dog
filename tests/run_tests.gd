@@ -29,6 +29,7 @@ func _process(_delta: float) -> bool:
 	_test_horizontal_collision()
 	_test_segment_aabb()
 	_test_bot_utility_ai()
+	_test_bot_navigation_and_perception()
 	_test_localization_vi_en()
 	_test_multilang_and_crosshair()
 	_test_weapon_icons()
@@ -122,6 +123,64 @@ func _test_bot_utility_ai() -> void:
 
 	var flank := GameRules.evaluate_bot_next_state(100.0, 100.0, 25, 0.0, false, 20.0, 1.5, true, GameTypes.BotArchetype.ENTRY, GameTypes.BotDifficulty.TACTICAL)
 	_assert(flank == GameTypes.BotAIState.FLANK, "Entry bot hearing distant player transitions to FLANK")
+
+func _test_bot_navigation_and_perception() -> void:
+	# Góc nhìn: thấy phía trước, không thấy sau lưng, nhưng cảm thấy khi sát bên
+	_assert(GameRules.is_in_view_cone(0.0, Vector3.ZERO, Vector3(0.0, 0.0, 10.0), 0.96, 3.0), "Bot sees target straight ahead")
+	_assert(not GameRules.is_in_view_cone(0.0, Vector3.ZERO, Vector3(0.0, 0.0, -10.0), 0.96, 3.0), "Bot cannot see target behind it")
+	_assert(GameRules.is_in_view_cone(0.0, Vector3.ZERO, Vector3(0.0, 0.0, -2.0), 0.96, 3.0), "Bot senses target right behind it")
+
+	# Độ lệch: chạy khó trúng hơn đứng yên, phát đầu lệch hơn
+	var still: float = GameRules.compute_bot_aim_error(0.05, 15.0, 0.0, 5, false)
+	var running: float = GameRules.compute_bot_aim_error(0.05, 15.0, 5.0, 5, false)
+	var first: float = GameRules.compute_bot_aim_error(0.05, 15.0, 0.0, 0, false)
+	_assert(is_equal_approx(still, 0.05), "Aim error unchanged for still target after warm-up")
+	_assert(running > still * 1.5, "Running target raises bot aim error")
+	_assert(first > still * 1.5, "First shot on a target is less accurate")
+
+	# Đánh vòng sang hông, bắn tỉa lùi ra xa
+	var fp: Vector3 = GameRules.compute_flank_point(Vector3(0.0, 0.0, -20.0), Vector3.ZERO, 1.0, 7.0)
+	_assert(absf(fp.x) > 6.0, "Flank point is to the side of the threat")
+	var sp: Vector3 = GameRules.compute_sniper_fallback_point(Vector3(0.0, 0.0, -5.0), Vector3.ZERO, 1.0)
+	_assert(sp.distance_to(Vector3.ZERO) > 10.0, "Sniper falls back away from a close threat")
+
+	# Chỗ núp phải ở gần
+	var spots: Array[Vector3] = [Vector3(30.0, 0.0, 0.0)]
+	_assert(not GameRules.has_cover_within(spots, Vector3.ZERO, 12.0), "Far cover does not count as nearby")
+	_assert(GameRules.has_cover_within(spots, Vector3(25.0, 0.0, 0.0), 12.0), "Close cover counts as nearby")
+
+	# Tìm đường vòng qua bức tường chắn giữa
+	var wall: Dictionary = {"id": "w", "min_x": -6.0, "max_x": 6.0, "min_y": 0.0, "max_y": 3.0, "min_z": -0.5, "max_z": 0.5}
+	var grid: AStarGrid2D = GameRules.build_nav_grid([wall], 10.0)
+	var start := Vector3(0.0, 0.0, -5.0)
+	var goal := Vector3(0.0, 0.0, 5.0)
+	var path: Array[Vector3] = GameRules.find_nav_path(grid, start, goal, 10.0)
+	_assert(not path.is_empty(), "Nav path found around wall")
+	var crosses: bool = false
+	var prev: Vector3 = start
+	for p in path:
+		if GameRules.intersect_segment_aabb(Vector3(prev.x, 0.9, prev.z), Vector3(p.x, 0.9, p.z), wall) >= 0.0:
+			crosses = true
+		prev = p
+	_assert(not crosses, "Nav path never cuts through the wall")
+	_assert(not path.is_empty() and path[path.size() - 1].distance_to(goal) < 0.01, "Nav path ends exactly at goal")
+
+	# Xà ngang trên cao (cổng vòm) không chặn đường
+	var lintel: Dictionary = {"id": "l", "min_x": -6.0, "max_x": 6.0, "min_y": 3.6, "max_y": 5.0, "min_z": -0.5, "max_z": 0.5}
+	var open_path: Array[Vector3] = GameRules.find_nav_path(GameRules.build_nav_grid([lintel], 10.0), start, goal, 10.0)
+	_assert(open_path.size() == 1, "Overhead lintel does not block the nav path")
+
+	# Map thật: từ spawn phe này tới spawn phe kia luôn có đường
+	for m in MapData.get_all_maps():
+		var map_id: String = String(m["id"])
+		var half: float = float(m["half_size"])
+		var map_grid: AStarGrid2D = GameRules.build_nav_grid(MapData.get_map_colliders_for(map_id), half)
+		var ct: Array[Vector3] = MapData.get_team_spawns(map_id, GameTypes.Team.CT)
+		var tt: Array[Vector3] = MapData.get_team_spawns(map_id, GameTypes.Team.T)
+		if ct.is_empty() or tt.is_empty():
+			continue
+		var map_path: Array[Vector3] = GameRules.find_nav_path(map_grid, ct[0], tt[0], half)
+		_assert(not map_path.is_empty() and map_path[map_path.size() - 1].distance_to(Vector3(tt[0].x, 0.0, tt[0].z)) < 3.0, "Nav path links spawns on map " + map_id)
 
 func _test_localization_vi_en() -> void:
 	Localization.set_language("vi")
@@ -1140,7 +1199,7 @@ func _test_scene_lighting_models_and_match() -> void:
 		_assert(sk_names.size() == 3 and base_vc, "Skinned bot body has 3 surfaces; base color baked as GLB vertex colors")
 		var armor_si := sk_names.find(ProceduralModels.BOT_SURFACE_ARMOR)
 		var visor_si := sk_names.find(ProceduralModels.BOT_SURFACE_VISOR)
-		_assert(sk_mi.get_surface_override_material(armor_si) == test_rig["armor_mat"] and sk_mi.get_surface_override_material(visor_si) == test_rig["visor_mat"], "Skinned bot body keeps per-bot armor/visor materials for hit flash and AI visor cues")
+		_assert(sk_mi.get_surface_override_material(armor_si) == test_rig["armor_mat"] and sk_mi.get_surface_override_material(visor_si) == test_rig["visor_mat"], "Skinned bot body keeps per-bot armor/visor materials for hit flash and bot state visor cues")
 		_assert((test_rig["armor_mat"] as StandardMaterial3D).albedo_color != Color.WHITE, "Armor color comes from the GLB material")
 		_assert(t_root.find_children("*", "Area3D", true, false).size() == 5, "Bot rig keeps all 5 hitboxes on animated pivots")
 		test_rig["knee_l"].rotation.x = 0.6
