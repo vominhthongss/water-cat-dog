@@ -967,7 +967,10 @@ func start_new_match(
 	_killfeed_version += 1
 
 	_init_default_loadout()
-	_reset_round_state("banner_round_1", 1)
+	if map_mode == GameTypes.MapMode.BOSS:
+		_reset_round_state("banner_boss_start", 1)
+	else:
+		_reset_round_state("banner_round_1", 1)
 	set_phase(GameTypes.GamePhase.PLAYING)
 
 func _clear_c4_visual() -> void:
@@ -2493,9 +2496,7 @@ func _update_player(dt: float) -> void:
 	var fwd_in: float = 0.0 if frozen_now else clampf(kb_fwd + _virtual_move.y, -1.0, 1.0)
 	var str_in: float = 0.0 if frozen_now else clampf(kb_str + _virtual_move.x, -1.0, 1.0)
 	var crouching: bool = false if frozen_now else _is_player_crouching()
-	var analog_mag: float = 0.0 if frozen_now else _virtual_move.length()
-	var soft_touch_walk: bool = (analog_mag > 0.01 and analog_mag < 0.55 and absf(kb_fwd) < 0.01 and absf(kb_str) < 0.01)
-	var walking: bool = Input.is_action_pressed("walk") or soft_touch_walk
+	var walking: bool = Input.is_action_pressed("walk")
 
 	var fwd_x: float = -sin(player_yaw)
 	var fwd_z: float = -cos(player_yaw)
@@ -2505,14 +2506,13 @@ func _update_player(dt: float) -> void:
 	var wish_x: float = fwd_x * fwd_in + right_x * str_in
 	var wish_z: float = fwd_z * fwd_in + right_z * str_in
 	var wish_len: float = Vector2(wish_x, wish_z).length()
-	var wish_scale: float = minf(1.0, wish_len)
 	if wish_len > 0.001:
 		wish_x /= wish_len
 		wish_z /= wish_len
 
 	var spec: Dictionary = GameTypes.WEAPONS[get_active_weapon_id()]
 	var base_speed: float = 3.2 if crouching else (3.8 if walking else 6.4)
-	var max_speed: float = 0.0 if frozen_now else (base_speed * float(spec["move_speed_multiplier"]) * (0.55 if is_scoped else 1.0) * (wish_scale if wish_len > 0.001 else 1.0))
+	var max_speed: float = 0.0 if frozen_now else (base_speed * float(spec["move_speed_multiplier"]) * (0.55 if is_scoped else 1.0))
 
 	if frozen_now:
 		player_vel.x = 0.0

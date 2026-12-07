@@ -508,6 +508,7 @@ func _test_scene_lighting_models_and_match() -> void:
 		main_node.set_virtual_fire(true)
 		for _tstep in range(8):
 			main_node.step_simulation(0.016)
+		main_node.set_virtual_move(Vector2.ZERO)
 		main_node.set_virtual_fire(false)
 
 		_assert(main_node.player_pos.distance_to(start_pos) > 0.05, "Virtual joycon movement moves player")
@@ -519,6 +520,23 @@ func _test_scene_lighting_models_and_match() -> void:
 		_assert(main_node.is_reloading == true, "Virtual reload starts reloading")
 
 		main_node.set_virtual_crouch(false)
+		# Kéo joycon nhẹ (0.2) phải đạt cùng tốc độ di chuyển bình thường như kéo xa (1.0)
+		var joy_test_pos: Vector3 = main_node.player_pos
+		main_node.player_vel = Vector3.ZERO
+		main_node.set_virtual_move(Vector2(0.0, 0.2))
+		for _lstep in range(12):
+			main_node.step_simulation(0.016)
+		var light_spd: float = Vector2(main_node.player_vel.x, main_node.player_vel.z).length()
+		main_node.player_pos = joy_test_pos
+		main_node.player_vel = Vector3.ZERO
+		main_node.set_virtual_move(Vector2(0.0, 1.0))
+		for _fstep in range(12):
+			main_node.step_simulation(0.016)
+		var full_spd: float = Vector2(main_node.player_vel.x, main_node.player_vel.z).length()
+		_assert(light_spd > 3.5 and absf(light_spd - full_spd) < 0.01, "Light joycon drag moves at full normal speed just like full drag")
+		main_node.set_virtual_move(Vector2.ZERO)
+		main_node.player_pos = joy_test_pos
+		main_node.player_vel = Vector3.ZERO
 		main_node.trigger_virtual_jump()
 		main_node.step_simulation(0.016)
 		_assert(main_node.player_grounded == false, "Virtual jump launches player off ground")
@@ -778,6 +796,7 @@ func _test_scene_lighting_models_and_match() -> void:
 		_assert(ui._buy_margin.get_theme_constant("margin_left") >= 108 and ui._buy_margin.get_theme_constant("margin_bottom") >= 39, "Buy Menu margins respect Dynamic Island and Home Indicator")
 		_assert(ui._buy_card.get_combined_minimum_size().y <= 720.0 - 39.0 - 20.0, "Buy Menu height fits inside iPhone landscape Safe Area without clipping Home Indicator")
 		_assert(ui._pause_margin.get_theme_constant("margin_left") >= 108 and ui._gameover_margin.get_theme_constant("margin_bottom") >= 39, "Pause and GameOver modals respect iOS Safe Area")
+		_assert(ui._pause_card.get_combined_minimum_size().y <= 720.0 - 39.0 - 20.0, "Pause Menu height fits inside iPhone landscape Safe Area without clipping Privacy/Support buttons")
 		_assert(ui._radar_panel.position.x >= 108.0 + 16.0 and ui._radar_panel.position.y >= 12.0 + 16.0, "HUD Radar clears Dynamic Island and top safe inset")
 		_assert(ui._top_center_box.offset_top >= 12.0 + 16.0 and ui._toast_panel.offset_top >= 12.0 + 68.0, "HUD Top-Center score strip and Toast respect top safe inset")
 		_assert(ui._br_box.offset_bottom <= -39.0 - 12.0, "HUD Slots/Ammo bar clears iPhone Home Indicator")
@@ -807,8 +826,10 @@ func _test_scene_lighting_models_and_match() -> void:
 	# Verify iOS App Store export compliance settings
 	var presets_txt: String = FileAccess.get_file_as_string("res://export_presets.cfg")
 	_assert(presets_txt.find('application/min_ios_version="15.0"') >= 0, "iOS export preset targets min_ios_version 15.0 to match AdMob SPM")
-	_assert(presets_txt.find("ITSAppUsesNonExemptEncryption") >= 0, "iOS plist declares ITSAppUsesNonExemptEncryption")
-	_assert(presets_txt.find("CFBundleDisplayName") >= 0 and presets_txt.find("UIRequiresFullScreen") >= 0, "iOS plist declares CFBundleDisplayName and UIRequiresFullScreen")
+	_assert(presets_txt.find("NSUserTrackingUsageDescription") >= 0, "iOS export preset declares NSUserTrackingUsageDescription")
+	if FileAccess.file_exists("res://builds/ios/water-cat-dog/water-cat-dog-Info.plist"):
+		var plist_txt: String = FileAccess.get_file_as_string("res://builds/ios/water-cat-dog/water-cat-dog-Info.plist")
+		_assert(plist_txt.find("ITSAppUsesNonExemptEncryption") >= 0 and plist_txt.find("CFBundleDisplayName") >= 0 and plist_txt.find("UIRequiresFullScreen") >= 0, "Exported iOS Info.plist declares export compliance, display name, and fullscreen without duplication")
 	_assert(presets_txt.find('storyboard/custom_image@2x="res://assets/icons/logo_splash.png"') >= 0, "iOS Launch Storyboard uses custom branded splash image")
 
 	# --- Verify New Feature Suite: Font fix, Camera Settings, AWP Bolt-Rescope, Player Shadow, 6 Maps, CT/T, 10v10 & Bomb Defusal ---
@@ -1533,6 +1554,37 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 			_assert(bool(cur.get("corpse_removed", false)), "Owner %d corpse removed safely" % lvl)
 	_assert(main_node._round_pending_state == "won", "Beating all 3 owners wins the match")
 	_assert(BOSS_LEVELS_OK(), "Owner levels get harder")
+	# Kiểm tra từ ngữ chế độ Bắn Chủ không dính "HIỆP" / "ROUND" và đủ khóa cho cả 9 ngôn ngữ
+	var boss_keys: Array[String] = [
+		"banner_boss_start", "banner_boss_next", "boss_allies_label", "boss_difficulty_label",
+		"title_sub_boss", "title_features_boss", "spectating_label_boss", "skip_boss_btn",
+		"final_summary_boss_won", "final_summary_boss_lost"
+	]
+	for lang_code in Localization.SUPPORTED_LANGS:
+		var tbl: Dictionary = Localization.STRINGS[lang_code]
+		for bk in boss_keys:
+			_assert(tbl.has(bk) and not String(tbl[bk]).is_empty(), "Boss key '%s' exists for lang '%s'" % [bk, lang_code])
+	var saved_lang: String = Localization.get_language()
+	Localization.set_language("vi")
+	_assert(Localization.format_banner("banner_boss_start", 1).find("HIỆP") == -1, "Boss start banner in VI contains no round word")
+	_assert(Localization.format_banner("banner_boss_next", 2).find("LƯỢT") == -1 and Localization.format_banner("banner_boss_next", 2).find("HIỆP") == -1, "Boss next banner in VI contains no round/turn word")
+	Localization.set_language("en")
+	_assert(Localization.format_banner("banner_boss_next", 2).find("ROUND") == -1, "Boss next banner in EN contains no ROUND word")
+	Localization.set_language(saved_lang)
+	main_node.start_new_match(GameTypes.BotDifficulty.TACTICAL, 3, "owner_house", GameTypes.Team.CT)
+	_assert(main_node._round_banner_key == "banner_boss_start", "Starting Boss mode triggers banner_boss_start instead of banner_round_1")
+	var boss_ui := main_node.get_node_or_null("GameUI") as GameUI
+	if boss_ui != null:
+		boss_ui._select_map_mode(GameTypes.MapMode.BOSS)
+		_assert(boss_ui._title_info_lbl.text == Localization.tr_key("title_features_boss"), "Title info uses boss-specific wording in Boss mode")
+		_assert(boss_ui._count_buttons[3].text == "+3", "Title quick count buttons show +N instead of NvN in Boss mode")
+		main_node.push_hud_snapshot()
+		_assert(not boss_ui._score_you_label.visible and not boss_ui._score_bot_label.visible, "HUD hides round score counters in Boss mode")
+		main_node.set_phase(GameTypes.GamePhase.PAUSED)
+		_assert(boss_ui._pause_score_val.text == "1 / 3", "Pause modal displays Owner progress instead of 0 - 0 in Boss mode")
+		main_node.set_phase(GameTypes.GamePhase.GAMEOVER)
+		_assert(boss_ui._go_summary.text.find("–") == -1, "GameOver summary in Boss mode has no round score dash")
+		main_node.set_phase(GameTypes.GamePhase.PLAYING)
 	# Mọi vật thể map load từ .glb
 	var tex_set: Dictionary = ProceduralTextures.create_texture_set()
 	for mid in MapData.MAP_ORDER:

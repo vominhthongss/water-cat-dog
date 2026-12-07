@@ -207,6 +207,7 @@ var _buy_armor_card: Dictionary = {}
 
 # Pause & GameOver references
 var _pause_margin: MarginContainer
+var _pause_card: PanelContainer
 var _gameover_margin: MarginContainer
 var _pause_sub_lbl: Label
 var _pause_title_lbl: Label
@@ -1519,14 +1520,23 @@ func _refresh_title_buttons() -> void:
 			_style_button(btn, UiPalette.PRIMARY, UiPalette.PRIMARY_HI, UiPalette.ACCENT, UiPalette.INK)
 		else:
 			_style_button(btn, UiPalette.BTN_BG, UiPalette.BTN_HOVER, UiPalette.BORDER, UiPalette.TEXT_BODY)
+	var is_boss_sel: bool = (selected_map_mode == GameTypes.MapMode.BOSS)
+	if _title_sub_lbl != null:
+		_title_sub_lbl.text = Localization.tr_key("title_sub_boss" if is_boss_sel else "title_sub")
+	if _title_diff_lbl != null:
+		_title_diff_lbl.text = Localization.tr_key("boss_difficulty_label" if is_boss_sel else "bot_ai_tier")
+	if _title_cnt_lbl != null:
+		_title_cnt_lbl.text = Localization.tr_key("boss_allies_label" if is_boss_sel else "hostile_squad")
+	if _title_info_lbl != null:
+		_title_info_lbl.text = Localization.tr_key("title_features_boss" if is_boss_sel else "title_features")
 	if _title_cnt_val_lbl != null:
-		if selected_map_mode == GameTypes.MapMode.BOSS:
+		if is_boss_sel:
 			_title_cnt_val_lbl.text = Localization.tr_key("squad_boss_fmt") % selected_bot_count
 		else:
 			_title_cnt_val_lbl.text = Localization.tr_key("squad_size_fmt") % [selected_bot_count, selected_bot_count]
 	for c in _count_buttons.keys():
 		var btn: Button = _count_buttons[c]
-		btn.text = "%dv%d" % [c, c]
+		btn.text = ("+%d" % c) if is_boss_sel else ("%dv%d" % [c, c])
 		if c == selected_bot_count:
 			_style_button(btn, UiPalette.PRIMARY, UiPalette.PRIMARY_HI, UiPalette.ACCENT, UiPalette.INK)
 		else:
@@ -2217,22 +2227,41 @@ func _build_pause_modal() -> void:
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_pause_margin.add_child(center)
 
-	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(460, 0)
-	card.add_theme_stylebox_override("panel", _style_box(Color(0.036, 0.116, 0.182, 0.97), Color(0.949, 0.420, 0.165, 0.5), 0, 1, 20, 14))
-	center.add_child(card)
+	_pause_card = PanelContainer.new()
+	_pause_card.custom_minimum_size = Vector2(760, 0)
+	_pause_card.add_theme_stylebox_override("panel", _style_box(Color(0.036, 0.116, 0.182, 0.97), Color(0.949, 0.420, 0.165, 0.5), 0, 1, 18, 12))
+	center.add_child(_pause_card)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	card.add_child(v)
+	v.add_theme_constant_override("separation", 10)
+	_pause_card.add_child(v)
+
+	# Header gọn 1 dòng để tiết kiệm chiều cao
+	var hdr_row := HBoxContainer.new()
+	hdr_row.add_theme_constant_override("separation", 10)
+	hdr_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(hdr_row)
+	_pause_title_lbl = _make_label("", 20, UiPalette.TEXT, true)
+	_pause_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_row.add_child(_pause_title_lbl)
 	_pause_sub_lbl = _make_label("", 11, UiPalette.ACCENT, true)
-	v.add_child(_pause_sub_lbl)
-	_pause_title_lbl = _make_label("", 22, UiPalette.TEXT, true)
-	v.add_child(_pause_title_lbl)
+	_pause_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hdr_row.add_child(_pause_sub_lbl)
+
+	# Bố cục 2 cột ngang: trái là cài đặt, phải là thông số + nút hành động (luôn chừa đủ chỗ cho footer Privacy/Support)
+	var body_row := HBoxContainer.new()
+	body_row.add_theme_constant_override("separation", 16)
+	v.add_child(body_row)
+
+	var left_col := VBoxContainer.new()
+	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_stretch_ratio = 1.25
+	left_col.add_theme_constant_override("separation", 6)
+	body_row.add_child(left_col)
 
 	var lang_row := HBoxContainer.new()
 	lang_row.add_theme_constant_override("separation", 8)
-	v.add_child(lang_row)
+	left_col.add_child(lang_row)
 	_pause_lang_lbl = _make_label("", 12, UiPalette.LABEL, true)
 	_pause_lang_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lang_row.add_child(_pause_lang_lbl)
@@ -2242,11 +2271,11 @@ func _build_pause_modal() -> void:
 	lang_row.add_child(pause_lang_pick_btn)
 	_lang_buttons_pause["picker"] = pause_lang_pick_btn
 
-	_build_crosshair_rows(v)
+	_build_crosshair_rows(left_col)
 
 	var pause_touch_row := HBoxContainer.new()
 	pause_touch_row.add_theme_constant_override("separation", 6)
-	v.add_child(pause_touch_row)
+	left_col.add_child(pause_touch_row)
 	_pause_touch_lbl = _make_label("", 12, UiPalette.LABEL, true)
 	_pause_touch_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pause_touch_row.add_child(_pause_touch_lbl)
@@ -2260,9 +2289,9 @@ func _build_pause_modal() -> void:
 	# Camera Sensitivity slider in Pause Menu
 	var psens_row := HBoxContainer.new()
 	psens_row.add_theme_constant_override("separation", 8)
-	v.add_child(psens_row)
+	left_col.add_child(psens_row)
 	_pause_sens_lbl = _make_label("", 12, UiPalette.LABEL, true)
-	_pause_sens_lbl.custom_minimum_size = Vector2(140, 0)
+	_pause_sens_lbl.custom_minimum_size = Vector2(130, 0)
 	psens_row.add_child(_pause_sens_lbl)
 	_pause_sens_slider = HSlider.new()
 	_pause_sens_slider.min_value = 0.25
@@ -2283,7 +2312,7 @@ func _build_pause_modal() -> void:
 	# Invert Mouse Y & X row in Pause Menu
 	var pinv_row := HBoxContainer.new()
 	pinv_row.add_theme_constant_override("separation", 6)
-	v.add_child(pinv_row)
+	left_col.add_child(pinv_row)
 	_pause_inv_y_lbl = _make_label("", 11, UiPalette.LABEL, true)
 	pinv_row.add_child(_pause_inv_y_lbl)
 	_pause_inv_y_btn = Button.new()
@@ -2300,9 +2329,16 @@ func _build_pause_modal() -> void:
 	_pause_inv_x_btn.pressed.connect(_toggle_invert_mouse_x)
 	pinv_row.add_child(_pause_inv_x_btn)
 
+	var right_col := VBoxContainer.new()
+	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.size_flags_stretch_ratio = 1.0
+	right_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	right_col.add_theme_constant_override("separation", 8)
+	body_row.add_child(right_col)
+
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 8)
-	v.add_child(stats)
+	right_col.add_child(stats)
 	var sb_score := _add_stat_box(stats, "", "0 - 0", UiPalette.TEXT)
 	_pause_score_title = sb_score["title"]
 	_pause_score_val = sb_score["val"]
@@ -2314,22 +2350,22 @@ func _build_pause_modal() -> void:
 	_pause_acc_val = sb_acc["val"]
 
 	_pause_resume_btn = Button.new()
-	_pause_resume_btn.custom_minimum_size.y = 42
+	_pause_resume_btn.custom_minimum_size.y = 40
 	_style_button(_pause_resume_btn, UiPalette.PRIMARY, UiPalette.PRIMARY_HI, UiPalette.ACCENT, UiPalette.INK)
 	_pause_resume_btn.pressed.connect(func(): game.set_phase(GameTypes.GamePhase.PLAYING))
-	v.add_child(_pause_resume_btn)
+	right_col.add_child(_pause_resume_btn)
 
 	_pause_restart_btn = Button.new()
-	_pause_restart_btn.custom_minimum_size.y = 38
+	_pause_restart_btn.custom_minimum_size.y = 36
 	_style_button(_pause_restart_btn, UiPalette.BTN_BG, UiPalette.BTN_HOVER, UiPalette.BORDER, UiPalette.TEXT_LIGHT)
 	_pause_restart_btn.pressed.connect(_start_match)
-	v.add_child(_pause_restart_btn)
+	right_col.add_child(_pause_restart_btn)
 
 	_pause_menu_btn = Button.new()
-	_pause_menu_btn.custom_minimum_size.y = 38
+	_pause_menu_btn.custom_minimum_size.y = 36
 	_style_button(_pause_menu_btn, UiPalette.INK, UiPalette.BTN_BG, UiPalette.BTN_HOVER, UiPalette.TEXT_MUTED)
 	_pause_menu_btn.pressed.connect(func(): game.set_phase(GameTypes.GamePhase.TITLE))
-	v.add_child(_pause_menu_btn)
+	right_col.add_child(_pause_menu_btn)
 
 	var pause_legal := HBoxContainer.new()
 	pause_legal.add_theme_constant_override("separation", 8)
@@ -2703,12 +2739,16 @@ func _on_hud_updated(hud: Dictionary) -> void:
 		int(hud.get("t_alive", 0)),
 		int(hud.get("t_total", 0)),
 	]
+	var is_boss_mode: bool = not boss_info.is_empty()
+	_score_you_tag.visible = not is_boss_mode
+	_score_you_label.visible = not is_boss_mode
+	_score_bot_label.visible = not is_boss_mode
+	_score_bot_tag.visible = not is_boss_mode
 	_score_you_label.text = str(int(hud["player_score"]))
 	_round_label.text = Localization.tr_key("round_short") % [int(hud["round"]), int(hud["max_rounds"])]
-	if not boss_info.is_empty():
-		# Bắn Chủ: hiện lượt Chủ thay cho số hiệp, phe đối diện là Chủ
+	if is_boss_mode:
+		# Bắn Chủ: không có hiệp hay tỉ số hiệp, chỉ hiện tiến độ Chủ và quân số phe mình
 		_round_label.text = Localization.tr_key("boss_level_fmt") % maxi(1, int(boss_info.get("level", 1)))
-		_score_bot_tag.text = Localization.tr_key("boss_name")
 		var own_alive: int = int(hud.get("ct_alive", 0)) if p_team == GameTypes.Team.CT else int(hud.get("t_alive", 0))
 		var own_total: int = int(hud.get("ct_total", 0)) if p_team == GameTypes.Team.CT else int(hud.get("t_total", 0))
 		_bots_label.text = "%d/%d · %s" % [own_alive, own_total, Localization.tr_key("boss_name")]
@@ -2790,8 +2830,10 @@ func _on_hud_updated(hud: Dictionary) -> void:
 		_spectator_panel.visible = is_spec and not buy_open
 		if is_spec:
 			var ally_name: String = _localize_token(String(hud.get("spectate_ally_name", "BOT")))
-			var s_key: String = "spectating_label_touch" if _touch_active else "spectating_label"
+			var s_key: String = "spectating_label_touch" if _touch_active else ("spectating_label_boss" if is_boss_mode else "spectating_label")
 			_spectator_lbl.text = Localization.tr_key(s_key) % ally_name
+			if _spectator_skip_btn != null:
+				_spectator_skip_btn.text = Localization.tr_key("skip_boss_btn" if is_boss_mode else "skip_round_btn")
 
 	# Killfeed (dirty-checked: only rebuild when a new kill event occurred or language changed)
 	var kf_ver: int = int(hud.get("killfeed_version", 0))
@@ -2910,19 +2952,36 @@ func _refresh_phase_modals(hud: Dictionary) -> void:
 	var acc: int = int(round((float(shots_h) / float(shots_f)) * 100.0)) if shots_f > 0 else 0
 	var hs_rate: int = int(round((float(hs_cnt) / float(k_cnt)) * 100.0)) if k_cnt > 0 else 0
 
-	_pause_score_val.text = "%d - %d" % [int(hud["player_score"]), int(hud["bot_score"])]
+	var boss_info: Dictionary = hud.get("boss", {})
+	var is_boss_mode: bool = not boss_info.is_empty()
+	if is_boss_mode:
+		_pause_score_title.text = Localization.tr_key("boss_name")
+		_pause_score_val.text = "%d / %d" % [maxi(1, int(boss_info.get("level", 1))), int(boss_info.get("total", 3))]
+	else:
+		_pause_score_title.text = Localization.tr_key("score")
+		_pause_score_val.text = "%d - %d" % [int(hud["player_score"]), int(hud["bot_score"])]
 	_pause_kills_val.text = str(k_cnt)
 	_pause_acc_val.text = "%d%%" % acc
 
 	var victory: bool = bool(hud["is_victory"])
-	_go_subtitle.text = Localization.tr_key("mission_accomplished") if victory else Localization.tr_key("squad_eliminated")
+	if is_boss_mode:
+		var boss_lvl: int = maxi(1, int(boss_info.get("level", 1)))
+		var boss_tot: int = int(boss_info.get("total", 3))
+		_go_subtitle.text = Localization.tr_key("banner_boss_won" if victory else "banner_boss_lost")
+		_go_summary.text = Localization.tr_key("final_summary_boss_won" if victory else "final_summary_boss_lost") % [
+			boss_tot if victory else boss_lvl,
+			boss_tot,
+			Localization.difficulty_label(hud["difficulty"]),
+		]
+	else:
+		_go_subtitle.text = Localization.tr_key("mission_accomplished") if victory else Localization.tr_key("squad_eliminated")
+		_go_summary.text = Localization.tr_key("final_summary") % [
+			int(hud["player_score"]),
+			int(hud["bot_score"]),
+			Localization.difficulty_label(hud["difficulty"]),
+		]
 	_go_subtitle.add_theme_color_override("font_color", Color("#34d399") if victory else Color("#fb7185"))
 	_go_title.text = Localization.tr_key("match_victory") if victory else Localization.tr_key("defeat")
-	_go_summary.text = Localization.tr_key("final_summary") % [
-		int(hud["player_score"]),
-		int(hud["bot_score"]),
-		Localization.difficulty_label(hud["difficulty"]),
-	]
 	_go_kills_val.text = str(k_cnt)
 	_go_hs_val.text = "%d%%" % hs_rate
 	_go_acc_val.text = "%d%%" % acc
