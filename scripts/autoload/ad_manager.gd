@@ -46,8 +46,7 @@ const TEST_IDS: Dictionary = {
 	},
 }
 
-## Ad Unit ID thật trong AdMob console (bản release dùng bảng này).
-## Hiện đang để tạm Google Test ID để không bị lỗi khi thử; thay bằng ID thật của Water Cat Dog trước khi nộp Store!
+## Ad Unit ID thật trong AdMob console của Water Cat Dog (bản release dùng bảng này).
 const PROD_IDS: Dictionary = {
 	"Android": {
 		"interstitial": "ca-app-pub-4353954491556133/7619099475",
@@ -96,10 +95,17 @@ func _ready() -> void:
 	_session_start = _t()
 	_plugin_ok = _detect_plugin()
 	if _plugin_ok:
-		_request_consent()
+		_start_consent_flow()
 	else:
 		if DisplayServer.get_name() != "headless":
 			print("[AdManager] Chưa có plugin AdMob hoặc không chạy trên mobile -> chế độ giả lập.")
+
+
+func _start_consent_flow() -> void:
+	if OS.get_name() == "iOS":
+		# Chờ ngắn để UIApplication đạt trạng thái Active trước khi iOS 15+ hiện hộp thoại ATT.
+		await get_tree().create_timer(0.6).timeout
+	_request_consent()
 
 
 func _t() -> float:
