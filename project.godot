@@ -47,6 +47,17 @@ support_email="donutbitestudio@gmail.com"
 [application]
 
 config/name="Water Cat Dog"
+config/name_localized={
+"de": "Water Cat Dog",
+"en": "Water Cat Dog",
+"fr": "Water Cat Dog",
+"ja": "Water Cat Dog",
+"ko": "Water Cat Dog",
+"th": "Water Cat Dog",
+"vi": "Water Cat Dog",
+"zh_CN": "Water Cat Dog",
+"zh_TW": "Water Cat Dog"
+}
 config/description="3D water gun battle: dogs vs cats with smart bots, water balloons and bubbles."
 config/version="1.0.0"
 run/main_scene="res://scenes/Main.tscn"
@@ -73,7 +84,7 @@ window/handheld/orientation=4
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/admob/plugin.cfg")
+enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/ios_tracking_l10n/plugin.cfg")
 
 [gui]
 
