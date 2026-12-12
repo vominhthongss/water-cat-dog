@@ -13,6 +13,6 @@ dist/
 # OS & logs
 .DS_Store
 *.log
-
+/android/
 builds/android/*
 builds/ios/*
