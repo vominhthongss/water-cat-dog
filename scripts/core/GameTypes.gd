@@ -205,7 +205,7 @@ const WEAPONS: Dictionary = {
 		"range": 42.0,
 		"can_scope": false,
 		"silenced": false,
-		"role_hint": "8-Drop Spread Burst · $900 Kill Bonus",
+		"role_hint": "8-Drop Spread Burst · $450 Splash Bonus",
 		"recoil_pattern": [Vector2(0.2, 2.8)],
 	},
 	"deagle": {

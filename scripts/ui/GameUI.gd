@@ -246,7 +246,19 @@ var _toast_panel: PanelContainer
 var _toast_label: Label
 var _toast_timer: float = 0.0
 
+func _refresh_privacy_options() -> void:
+	var ad := _ad_manager()
+	if ad != null:
+		var show_gdpr: bool = ad.privacy_options_required()
+		if _title_ad_privacy_btn != null:
+			_title_ad_privacy_btn.visible = show_gdpr
+		if _pause_ad_privacy_btn != null:
+			_pause_ad_privacy_btn.visible = show_gdpr
+
 func _ready() -> void:
+	var consent_manager := _ad_manager()
+	if consent_manager:
+		consent_manager.privacy_options_changed.connect(_refresh_privacy_options)
 	Localization.ensure_loaded()
 	_touch_mode = Localization.get_touch_mode()
 	_touch_device_detected = TouchControls.detect_touch_device()
@@ -2552,16 +2564,6 @@ func _apply_localization() -> void:
 		if _touch_controls != null:
 			_joycon_editor_item_lbl.text = Localization.tr_key("joycon_item_" + _touch_controls.get_selected_edit_control())
 
-	if _touch_controls != null:
-		_touch_controls.set_labels(
-			Localization.tr_key("touch_fire"),
-			Localization.tr_key("touch_jump"),
-			Localization.tr_key("touch_crouch"),
-			Localization.tr_key("touch_reload"),
-			Localization.tr_key("touch_scope"),
-			Localization.tr_key("touch_he"),
-			Localization.tr_key("touch_flash")
-		)
 
 	_radar_title_lbl.text = Localization.tr_key("radar")
 	var enemy_t: GameTypes.Team = GameTypes.opposite_team(selected_team)
@@ -2701,13 +2703,7 @@ func _on_phase_changed(p: GameTypes.GamePhase) -> void:
 	if not _last_hud.is_empty():
 		_refresh_phase_modals(_last_hud)
 
-	var ad := _ad_manager()
-	if ad != null:
-		var show_gdpr: bool = ad.privacy_options_required()
-		if _title_ad_privacy_btn != null:
-			_title_ad_privacy_btn.visible = show_gdpr
-		if _pause_ad_privacy_btn != null:
-			_pause_ad_privacy_btn.visible = show_gdpr
+	_refresh_privacy_options()
 
 func _on_hud_updated(hud: Dictionary) -> void:
 	_last_hud = hud
@@ -2924,9 +2920,9 @@ func _on_hud_updated(hud: Dictionary) -> void:
 
 	if active_s <= 2:
 		_ammo_label.text = "%d / %d" % [int(hud["ammo_in_mag"]), int(hud["reserve_ammo"])]
-	elif active_s == 4:
+	elif active_s == 3:
 		_ammo_label.text = "x%d" % int(hud["he_count"])
-	elif active_s == 6:
+	elif active_s == 5:
 		_ammo_label.text = "x%d" % int(hud.get("smoke_count", 0))
 	else:
 		_ammo_label.text = "x%d" % int(hud["flash_count"])
@@ -2953,9 +2949,9 @@ func _on_hud_updated(hud: Dictionary) -> void:
 	if buy_open:
 		var s1_id: String = String(hud_slots[1]["id"]) if hud_slots.get(1, null) != null else ""
 		var s2_id: String = String(hud_slots[2]["id"]) if hud_slots.get(2, null) != null else ""
-		var buy_sig: String = "%d|%d|%s|%s|%s|%d|%d|%s|%s" % [
+		var buy_sig: String = "%d|%d|%s|%s|%s|%d|%d|%d|%s|%s" % [
 			int(hud["cash"]), int(hud["armor"]), str(bool(hud["has_helmet"])),
-			s1_id, s2_id, int(hud["he_count"]), int(hud["flash_count"]), str(_touch_active), cur_lang
+			s1_id, s2_id, int(hud["he_count"]), int(hud["flash_count"]), int(hud["smoke_count"]), str(_touch_active), cur_lang
 		]
 		if buy_sig != _last_buy_key:
 			_last_buy_key = buy_sig

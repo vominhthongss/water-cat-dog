@@ -181,7 +181,6 @@ var _boss_next_timer: float = 0.0
 var camera: Camera3D
 var view_model_mount: Node3D
 var view_models: Dictionary = {}
-var _player_shadow_rig: Dictionary = {}
 var _muzzle_flash_mesh: MeshInstance3D
 var _muzzle_flash_timer: float = 0.0
 var _bots_container: Node3D
@@ -227,7 +226,6 @@ func _ready() -> void:
 	add_child(camera)
 
 	_setup_view_models()
-	_setup_player_shadow()
 
 	_bots_container = Node3D.new()
 	_bots_container.name = "Bots"
@@ -258,22 +256,6 @@ func _ready() -> void:
 	_spawn_round_bots()
 	_update_visible_view_model()
 	push_hud_snapshot()
-
-func _setup_player_shadow() -> void:
-	if not _player_shadow_rig.is_empty():
-		var old_root: Node3D = _player_shadow_rig.get("root", null)
-		if old_root != null and is_instance_valid(old_root):
-			old_root.queue_free()
-		_player_shadow_rig.clear()
-	_player_shadow_rig = ProceduralModels.build_player_shadow_body(player_team)
-	var s_root: Node3D = _player_shadow_rig["root"]
-	s_root.visible = false
-	add_child(s_root)
-
-func _ensure_player_shadow_matches_team() -> void:
-	if _player_shadow_rig.is_empty() or _player_shadow_rig.get("team", null) != player_team:
-		_setup_player_shadow()
-	ProceduralModels.apply_viewmodel_team_theme(player_team)
 
 func is_round_frozen() -> bool:
 	return phase == GameTypes.GamePhase.PLAYING and _round_freeze_timer > 0.0
@@ -363,7 +345,7 @@ func select_map(map_id: String) -> void:
 
 func set_player_team(team: GameTypes.Team) -> void:
 	player_team = team
-	_ensure_player_shadow_matches_team()
+	ProceduralModels.apply_viewmodel_team_theme(player_team)
 	if phase == GameTypes.GamePhase.TITLE:
 		_spawn_round_bots()
 	push_hud_snapshot()
@@ -486,13 +468,6 @@ func _update_visible_view_model() -> void:
 	for wid in view_models.keys():
 		var vm_root: Node3D = view_models[wid]["root"]
 		vm_root.visible = (wid == active_id and show_fp)
-	if not _player_shadow_rig.is_empty():
-		var s_root: Node3D = _player_shadow_rig["root"]
-		# Thân bóng của người chơi luôn ẩn: game hông vẽ bóng cho người chơi nữa.
-		s_root.visible = false
-		var gun_shadow: Node3D = _player_shadow_rig["gun_shadow"]
-		var cat: GameTypes.WeaponCategory = GameTypes.WEAPONS[active_id]["category"]
-		gun_shadow.visible = (cat != GameTypes.WeaponCategory.GRENADE)
 
 func _create_bot_entry(
 	bid: String,
@@ -1016,6 +991,7 @@ func start_new_match(
 	difficulty = diff
 	bot_count = clampi(count, 1, MAX_TEAM_SIZE)
 	player_team = team
+	ProceduralModels.apply_viewmodel_team_theme(player_team)
 	if map_id != selected_map_id or _arena_node == null:
 		_load_map_geometry(map_id)
 	buy_menu_open = false
@@ -1105,7 +1081,6 @@ func _reset_round_state(banner_key: String, banner_arg: int = 0) -> void:
 	_is_dragging_look = false
 	cancel_grenade_charge()
 	reset_virtual_inputs()
-	_ensure_player_shadow_matches_team()
 
 	_refill_player_guns()
 
@@ -1118,7 +1093,6 @@ func _reset_round_state(banner_key: String, banner_arg: int = 0) -> void:
 	_clear_dropped_weapons()
 
 	_spawn_round_bots()
-	_sync_player_shadow(0.0, false)
 	_round_banner_key = banner_key
 	_round_banner_arg = banner_arg
 	_round_banner = Localization.format_banner(banner_key, banner_arg)
@@ -2372,28 +2346,6 @@ func _spawn_particle_burst(origin: Vector3, col: Color, count: int, speed: float
 		p["scale"] = randf_range(0.7, 1.5)
 		mm.set_instance_color(idx, col)
 
-func _sync_player_shadow(h_speed: float, crouching: bool) -> void:
-	if _player_shadow_rig.is_empty():
-		return
-	var s_root: Node3D = _player_shadow_rig["root"]
-	s_root.visible = false
-	if not s_root.visible:
-		return
-	s_root.position = player_pos
-	s_root.rotation.y = player_yaw
-	var bp: Node3D = _player_shadow_rig["body_pivot"]
-	bp.position.y = -0.32 if crouching else 0.0
-	bp.scale.y = 0.78 if crouching else 1.0
-	var swing: float = sin(_walk_bob_phase) * minf(0.62, h_speed * 0.14) if player_grounded else 0.22
-	_player_shadow_rig["leg_l"].rotation.x = swing
-	_player_shadow_rig["leg_r"].rotation.x = -swing
-	if _player_shadow_rig.has("knee_l"):
-		var bend_amp: float = minf(0.75, h_speed * 0.16)
-		_player_shadow_rig["knee_l"].rotation.x = maxf(0.0, -sin(_walk_bob_phase)) * bend_amp if player_grounded else 0.35
-		_player_shadow_rig["knee_r"].rotation.x = maxf(0.0, sin(_walk_bob_phase)) * bend_amp if player_grounded else 0.25
-	if _player_shadow_rig.has("head_group"):
-		_player_shadow_rig["head_group"].rotation.x = clampf(player_pitch * 0.65, -0.45, 0.45)
-
 func _find_living_ally_id() -> String:
 	for b in bots:
 		if bool(b["is_ally"]) and b["state"] != GameTypes.BotAIState.KO:
@@ -2798,7 +2750,6 @@ func _update_player(dt: float) -> void:
 		eq_rot.y,
 		-charge_pull * 0.18 + bolt_tilt * 0.65 + eq_rot.z
 	)
-	_sync_player_shadow(h_speed, crouching)
 
 func _acquire_bot_target(bot: Dictionary, combat_mode: bool) -> Dictionary:
 	if not combat_mode:

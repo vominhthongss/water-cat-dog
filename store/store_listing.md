@@ -30,7 +30,8 @@ Phe Chó và phe Mèo đại chiến bằng súng nước trong **Water Cat Dog*
 • 7 khẩu súng nước: Súng Xịt, Súng Xịt Êm, Tỉa, Liên Thanh, Vòi Sen, Súng Nước Nhỏ, Lục Êm. Mỗi phe có bộ màu súng riêng
 • Bong Bóng Nước, Bong Bóng Choáng và Bong Bóng Khói (giữ để ném xa)
 • Chế độ Bình Tưới Khổng Lồ: phe mèo đặt bình tưới, phe chó phải khóa lại kịp giờ
-• 6 bản đồ: Sân Sau Nhà, Công Viên Nước, Nhà Bếp, Phòng Chủ, Phòng Tắm, Gara Ban Đêm
+• 3 chế độ gồm Đấu Đội, Bình Tưới và Bắn Chủ
+• 7 bản đồ: Sân Sau Nhà, Công Viên Nước, Nhà Bếp, Phòng Chủ, Phòng Tắm, Gara Ban Đêm, Nhà Chủ
 • Bot 3 cấp độ biết đi tuần, bọc sườn, ẩn nấp và bị choáng khi dính bong bóng
 • Hỗ trợ 9 ngôn ngữ: Tiếng Việt, English, 日本語, 繁體中文, 简体中文, 한국어, ไทย, Français, Deutsch, chuyển đổi tức thì
 
@@ -55,7 +56,8 @@ Team Dog and Team Cat face off with water guns in **Water Cat Dog**!
 • 7 water guns: Water Rifle, Silent Water Rifle, Water Sniper, Water Sprayer, Water Shotgun, Big Water Pistol, Silent Water Pistol, each team with its own color skin
 • Water Balloons, Stun Bubbles and Smoke Bubbles (hold to throw farther)
 • Giant Watering Can mode: cats place it, dogs must shut it off in time
-• 6 maps: Backyard, Water Park, Kitchen, Owner's Bedroom, Bathroom, Night Garage
+• 3 modes including Team Battle, Watering Can and Shoot the Owner
+• 7 maps: Backyard, Water Park, Kitchen, Owner's Bedroom, Bathroom, Night Garage, Owner's House
 • Smart bots across 3 tiers that patrol, flank, take cover and get stunned by bubbles
 • Available in 9 languages: English, Vietnamese, Japanese, Traditional Chinese, Simplified Chinese, Korean, Thai, French, German
 

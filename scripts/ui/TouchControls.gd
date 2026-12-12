@@ -308,10 +308,6 @@ func _emit_edit_selection() -> void:
 		float(info.get("alpha", 1.0))
 	)
 
-func set_labels(_fire_lbl: String, _jump_lbl: String, _crouch_lbl: String, _reload_lbl: String, _scope_lbl: String, _he_lbl: String, _flash_lbl: String) -> void:
-	# Buttons use language-independent vector tactical icons; keep signature for compatibility.
-	queue_redraw()
-
 func set_controls_active(active: bool) -> void:
 	if _active == active:
 		visible = active or _edit_mode

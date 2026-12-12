@@ -10,7 +10,7 @@ extends SceneTree
 const BASE_W := 1280.0
 const BASE_H := 720.0
 
-const PROFILES: Array[Dictionary] = [
+var PROFILES: Array[Dictionary] = [
 	{
 		"dir": "res://store/screenshots/app_store_ipad_13_2752x2064",
 		"size": Vector2i(2752, 2064),
@@ -21,7 +21,7 @@ const PROFILES: Array[Dictionary] = [
 	},
 ]
 
-const SHOTS: Array[Dictionary] = [
+var SHOTS: Array[Dictionary] = [
 	{
 		"file": "01_backyard.png",
 		"kind": "match",
@@ -91,6 +91,10 @@ var _wait_frames: int = 0
 var _stage: String = "setup_profile"
 
 func _initialize() -> void:
+	if OS.get_cmdline_user_args().has("play_boss"):
+		PROFILES = [{"dir": "res://store/screenshots/google_play_phone_1920x1080", "size": Vector2i(1920, 1080)}]
+		SHOTS = SHOTS.filter(func(shot: Dictionary) -> bool: return shot["kind"] == "boss")
+		SHOTS[0]["file"] = "07_shoot_the_owner.png"
 	Localization.ensure_loaded()
 	_prev_lang = Localization.get_language()
 	_prev_touch = Localization.get_touch_mode()

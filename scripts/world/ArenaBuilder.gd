@@ -224,8 +224,7 @@ static func build_map_objects(textures: Dictionary, map_id: String) -> Node3D:
 	for ps in perim_specs:
 		_add_box(objs, ps[1], ps[0], perim_mat)
 
-	if not _build_style_landmark(objs, String(theme.get("landmark", "")), half_size):
-		_build_landmark(objs, String(theme.get("landmark", "watchtower")), half_size, wall_mat, trim_mat, barrel_mat)
+	_build_style_landmark(objs, String(theme.get("landmark", "")), half_size)
 
 	return objs
 
@@ -244,65 +243,6 @@ static func _perimeter_material(style: String, textures: Dictionary, fallback: M
 		"garage":
 			return _smat("#8a6f5a", 0.9)
 	return fallback
-
-static func _build_landmark(parent: Node3D, kind: String, half_size: float, wall_mat: Material, trim_mat: Material, accent_mat: Material) -> void:
-	var lm := Node3D.new()
-	lm.name = "MapLandmark"
-	if kind == "harbor_crane":
-		lm.position = Vector3(16.0, 0.0, -half_size - 3.5)
-		_add_box(lm, Vector3(2.2, 16.0, 2.2), Vector3(-6.0, 8.0, 0.0), accent_mat)
-		_add_box(lm, Vector3(2.2, 16.0, 2.2), Vector3(6.0, 8.0, 0.0), accent_mat)
-		_add_box(lm, Vector3(22.0, 1.8, 2.2), Vector3(0.0, 16.2, 0.0), trim_mat)
-	elif kind == "citadel_dome":
-		lm.position = Vector3(0.0, 0.0, -half_size - 3.0)
-		_add_box(lm, Vector3(8.5, 9.5, 8.5), Vector3(0.0, 4.75, 0.0), wall_mat)
-		var dome := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 4.2
-		sm.height = 6.2
-		dome.mesh = sm
-		dome.material_override = trim_mat
-		dome.position = Vector3(0.0, 9.6, 0.0)
-		lm.add_child(dome)
-	elif kind == "radar_tower":
-		lm.position = Vector3(-12.0, 0.0, -half_size - 2.5)
-		_add_box(lm, Vector3(4.0, 10.0, 4.0), Vector3(0.0, 5.0, 0.0), wall_mat)
-		_add_cyl(lm, 0.22, 0.32, 6.0, Vector3(0.0, 13.0, 0.0), trim_mat, 12)
-		var dish := MeshInstance3D.new()
-		var dm := CylinderMesh.new()
-		dm.top_radius = 2.6
-		dm.bottom_radius = 0.6
-		dm.height = 0.7
-		dish.mesh = dm
-		dish.material_override = accent_mat
-		dish.position = Vector3(0.0, 15.2, 0.6)
-		dish.rotation.x = 0.85
-		lm.add_child(dish)
-	elif kind == "warehouse_truss":
-		for tz in [-12.0, 0.0, 12.0]:
-			_add_box(lm, Vector3(half_size * 2.0 + 1.0, 0.65, 0.85), Vector3(0.0, 6.2, tz), trim_mat)
-	elif kind == "refinery_stack":
-		lm.position = Vector3(14.0, 0.0, -half_size - 3.0)
-		_add_cyl(lm, 1.4, 2.2, 18.0, Vector3(0.0, 9.0, 0.0), wall_mat, 18)
-		_add_cyl(lm, 1.55, 1.55, 0.9, Vector3(0.0, 15.5, 0.0), trim_mat, 18)
-		var flare := MeshInstance3D.new()
-		var fm := SphereMesh.new()
-		fm.radius = 0.9
-		flare.mesh = fm
-		var fmat := StandardMaterial3D.new()
-		fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		fmat.albedo_color = Color("#f59e0b")
-		flare.material_override = fmat
-		flare.position = Vector3(0.0, 18.6, 0.0)
-		flare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lm.add_child(flare)
-	else:
-		# Default North Watchtower (Dust Sector)
-		lm.position = Vector3(-10.0, 0.0, -half_size - 0.5)
-		_add_box(lm, Vector3(4.5, 11.0, 4.5), Vector3(0.0, 5.5, 0.0), wall_mat)
-		_add_box(lm, Vector3(5.2, 1.2, 5.2), Vector3(0.0, 11.4, 0.0), trim_mat)
-		_add_cyl(lm, 0.08, 0.14, 4.5, Vector3(1.2, 13.8, 0.0), accent_mat, 14)
-	parent.add_child(lm)
 
 static func _setup_environment_and_lighting(parent: Node3D, theme: Dictionary) -> void:
 	var sky_mat := ProceduralSkyMaterial.new()

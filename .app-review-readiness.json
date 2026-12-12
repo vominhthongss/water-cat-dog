@@ -1,12 +1,12 @@
 {
-  "build": "1.0.0 (1)",
+  "build": "1.0.0 (2)",
   "checked_on": "2026-12-07",
   "enforce": true,
   "checks": {
     "demo_account": "n/a",
     "live_backend": "n/a",
     "review_notes": "pass",
-    "screenshots_match_build": "pass",
+    "screenshots_match_build": "pending",
     "account_deletion_device_test": "n/a",
     "privacy_labels_match_runtime": "pass",
     "iap_reachable_by_reviewer": "n/a"

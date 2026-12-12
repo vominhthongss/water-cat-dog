@@ -3,7 +3,7 @@ extends Control
 
 ## Tactical 5-point star Kill Mark & Multi-Kill streak indicator rendered at bottom-center HUD.
 ## Kill 1: fills 1 arm of the 5-point star with no text or announcement.
-## Kill 2+: fills 2..5 arms with escalating multi-kill banner (DOUBLE KILL, TRIPLE KILL, ...).
+## Show a localized splash streak from the second hit onward.
 
 const DISPLAY_DURATION: float = 2.65
 const FADE_DURATION: float = 0.55
@@ -21,17 +21,7 @@ var _badge_font: Font = null
 static func get_streak_title(count: int) -> String:
 	if count <= 1:
 		return ""
-	match count:
-		2:
-			return "DOUBLE KILL"
-		3:
-			return "TRIPLE KILL"
-		4:
-			return "MULTI KILL"
-		5:
-			return "ULTRA KILL"
-		_:
-			return "UNSTOPPABLE"
+	return Localization.tr_key("streak_splash") % count
 
 static func get_filled_arms(count: int) -> int:
 	return clampi(count, 0, 5)

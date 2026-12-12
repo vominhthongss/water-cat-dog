@@ -20,6 +20,7 @@ extends Node
 ##   NSUserTrackingUsageDescription (export_presets.cfg). Hướng dẫn: store/privacy_declarations.md.
 
 signal rewarded_finished(tag: String, earned: bool)
+signal privacy_options_changed
 signal status_message(message: String)
 
 ## ID quảng cáo test hay thật: tự chọn theo loại bản build (xem use_test_ids()).
@@ -170,6 +171,7 @@ func _request_consent() -> void:
 
 
 func _on_consent_updated() -> void:
+	privacy_options_changed.emit()
 	var ump: Variant = _cls("UserMessagingPlatform")
 	var info: Variant = ump.get("consent_information") if ump != null else null
 	var form_available: bool = info != null and info.has_method("get_is_consent_form_available") \
@@ -194,10 +196,12 @@ func _on_form_loaded(form: Variant) -> void:
 
 
 func _on_form_dismissed(_err: Variant = null) -> void:
+	privacy_options_changed.emit()
 	_init_sdk_if_allowed()
 
 
 func _on_consent_failed(_err: Variant = null) -> void:
+	privacy_options_changed.emit()
 	_init_sdk_if_allowed()
 
 
@@ -286,7 +290,7 @@ func _on_privacy_form_failed(_e: Variant = null) -> void:
 
 
 func _on_privacy_dismissed(_e: Variant = null) -> void:
-	pass
+	privacy_options_changed.emit()
 
 
 # ================================================================ Khởi tạo SDK

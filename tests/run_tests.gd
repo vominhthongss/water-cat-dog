@@ -335,7 +335,7 @@ func _test_admob_and_release_config() -> void:
 	var presets_txt: String = FileAccess.get_file_as_string("res://export_presets.cfg")
 	_assert(presets_txt.find('platform="Android"') >= 0 and presets_txt.find('package/unique_name="com.donutbitestudio.watercatdog"') >= 0, "Android Google Play preset configured")
 	_assert(presets_txt.find('platform="iOS"') >= 0 and presets_txt.find('application/bundle_identifier="com.donutbitestudio.watercatdog"') >= 0, "iOS App Store preset configured")
-	_assert(presets_txt.find('platform="Web"') >= 0 and presets_txt.find('export_path="build/web/index.html"') >= 0, "Web export preset configured")
+	_assert(presets_txt.find('platform="Web"') >= 0 and presets_txt.find('export_path="builds/web/index.html"') >= 0, "Web export preset configured")
 	_assert(presets_txt.find("touch-action: none") >= 0, "Web export preset disables browser touch scrolling/zooming")
 
 func _test_touch_joycon_math_and_controls() -> void:
@@ -937,20 +937,13 @@ func _test_scene_lighting_models_and_match() -> void:
 		main_node.step_simulation(0.016)
 	_assert(main_node.is_scoped == true and main_node._awp_rescope_pending == false, "AWP automatically re-scopes after bolt-action cycle completes")
 
-	# 4) Realistic Player Shadow Body (SHADOWS_ONLY) & Viewmodel shadow OFF
-	_assert(not main_node._player_shadow_rig.is_empty(), "Player Shadow Body rig built")
-	var shadow_pivot: Node3D = main_node._player_shadow_rig["body_pivot"]
-	var shadow_only_count: int = 0
-	for ch in shadow_pivot.get_children():
-		if ch is MeshInstance3D and ch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-			shadow_only_count += 1
-	_assert(shadow_only_count > 0, "Player Shadow Body meshes use SHADOW_CASTING_SETTING_SHADOWS_ONLY")
+	# The local player has no separate shadow body.
+	_assert(main_node.find_child("PlayerShadowBody", true, false) == null, "No hidden player shadow rig")
 	var vm_casts_shadow: bool = false
 	for ch in main_node.view_models["awp"]["root"].get_children():
 		if ch is MeshInstance3D and ch.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			vm_casts_shadow = true
 	_assert(vm_casts_shadow == false, "First-person viewmodel meshes disable shadow casting to prevent floating gun shadows")
-	_assert(main_node._player_shadow_rig["root"].visible == false, "Player casts no shadow (shadow body hidden)")
 	var bot_shadow_casters: int = 0
 	for b in main_node.bots:
 		for mi in (b["rig"]["root"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
@@ -1032,11 +1025,11 @@ func _test_scene_lighting_models_and_match() -> void:
 
 	# 9) 5-Point Star Kill Mark & Multi-Kill Streak (silent 1-arm star, Double Kill, Triple Kill, window expiry)
 	_assert(KillBadgeControl.get_filled_arms(1) == 1 and KillBadgeControl.get_streak_title(1) == "", "Kill 1 fills 1 star arm with no banner text")
-	_assert(KillBadgeControl.get_filled_arms(2) == 2 and KillBadgeControl.get_streak_title(2) == "DOUBLE KILL", "Kill 2 fills 2 star arms with DOUBLE KILL")
-	_assert(KillBadgeControl.get_filled_arms(3) == 3 and KillBadgeControl.get_streak_title(3) == "TRIPLE KILL", "Kill 3 fills 3 star arms with TRIPLE KILL")
-	_assert(KillBadgeControl.get_filled_arms(4) == 4 and KillBadgeControl.get_streak_title(4) == "MULTI KILL", "Kill 4 fills 4 star arms with MULTI KILL")
-	_assert(KillBadgeControl.get_filled_arms(5) == 5 and KillBadgeControl.get_streak_title(5) == "ULTRA KILL", "Kill 5 fills all 5 star arms with ULTRA KILL")
-	_assert(KillBadgeControl.get_filled_arms(6) == 5 and KillBadgeControl.get_streak_title(6) == "UNSTOPPABLE", "Kill 6+ clamps to 5 star arms with UNSTOPPABLE")
+	_assert(KillBadgeControl.get_filled_arms(2) == 2 and KillBadgeControl.get_streak_title(2) == Localization.tr_key("streak_splash") % 2, "Kill 2 fills 2 star arms with splash ×2")
+	_assert(KillBadgeControl.get_filled_arms(3) == 3 and KillBadgeControl.get_streak_title(3) == Localization.tr_key("streak_splash") % 3, "Kill 3 fills 3 star arms with splash ×3")
+	_assert(KillBadgeControl.get_filled_arms(4) == 4 and KillBadgeControl.get_streak_title(4) == Localization.tr_key("streak_splash") % 4, "Kill 4 fills 4 star arms with splash ×4")
+	_assert(KillBadgeControl.get_filled_arms(5) == 5 and KillBadgeControl.get_streak_title(5) == Localization.tr_key("streak_splash") % 5, "Kill 5 fills all 5 star arms with splash ×5")
+	_assert(KillBadgeControl.get_filled_arms(6) == 5 and KillBadgeControl.get_streak_title(6) == Localization.tr_key("streak_splash") % 6, "Kill 6+ clamps to 5 star arms with splash ×6")
 
 	var ui_badge := GameUI.new()
 	main_node.add_child(ui_badge)
@@ -1046,6 +1039,15 @@ func _test_scene_lighting_models_and_match() -> void:
 		if not bool(b["is_ally"]):
 			enemy_list.append(b)
 	_assert(enemy_list.size() == 6, "6v6 Killhouse spawns 6 enemy bots for multi-kill verification")
+
+	# Different values catch swapped slot mappings, including the old smoke slot.
+	var ammo_hud := main_node.get_hud_snapshot()
+	ammo_hud.merge({"he_count": 2, "flash_count": 1, "smoke_count": 3}, true)
+	for slot_id in [3, 4, 5]:
+		ammo_hud["active_slot"] = slot_id
+		ui_badge._on_hud_updated(ammo_hud)
+		_assert(ui_badge._ammo_label.text == {3: "x2", 4: "x1", 5: "x3"}[slot_id], "HUD count for slot %d" % slot_id)
+	ui_badge._on_hud_updated(main_node.get_hud_snapshot())
 
 	# First player kill: 1 star arm, NO text
 	main_node._handle_bot_eliminated(enemy_list[0], "M4A1-S", false, 300, "__YOU__", true)
@@ -1059,17 +1061,17 @@ func _test_scene_lighting_models_and_match() -> void:
 	var ks_ally := main_node.get_hud_snapshot()
 	_assert(int(ks_ally["kill_streak_count"]) == 1 and int(ks_ally["kill_streak_event_id"]) == ev_before_ally, "Ally kill does not increment player multi-kill streak")
 
-	# Second consecutive player kill within window: DOUBLE KILL (2 star arms)
+	# Second consecutive player kill within window: splash ×2 (2 star arms)
 	main_node._handle_bot_eliminated(enemy_list[2], "M4A1-S", true, 300, "__YOU__", true)
 	var ks2 := main_node.get_hud_snapshot()
 	_assert(int(ks2["kill_streak_count"]) == 2, "Second consecutive enemy kill sets kill_streak_count to 2")
-	_assert(ui_badge._kill_badge.filled_arms == 2 and ui_badge._kill_badge.banner_text == "DOUBLE KILL", "Second consecutive kill fills 2 star arms and shows DOUBLE KILL")
+	_assert(ui_badge._kill_badge.filled_arms == 2 and ui_badge._kill_badge.banner_text == Localization.tr_key("streak_splash") % 2, "Second consecutive kill fills 2 star arms and shows splash ×2")
 
-	# Third consecutive player kill within window: TRIPLE KILL (3 star arms)
+	# Third consecutive player kill within window: splash ×3 (3 star arms)
 	main_node._handle_bot_eliminated(enemy_list[3], "M4A1-S", false, 300, "__YOU__", true)
 	var ks3 := main_node.get_hud_snapshot()
 	_assert(int(ks3["kill_streak_count"]) == 3, "Third consecutive enemy kill sets kill_streak_count to 3")
-	_assert(ui_badge._kill_badge.filled_arms == 3 and ui_badge._kill_badge.banner_text == "TRIPLE KILL", "Third consecutive kill fills 3 star arms and shows TRIPLE KILL")
+	_assert(ui_badge._kill_badge.filled_arms == 3 and ui_badge._kill_badge.banner_text == Localization.tr_key("streak_splash") % 3, "Third consecutive kill fills 3 star arms and shows splash ×3")
 
 	# Expire streak window -> next kill resets back to 1-arm silent star
 	main_node._update_effects(FpsGameController.MULTI_KILL_WINDOW + 0.5)
@@ -1280,11 +1282,14 @@ func _test_scene_lighting_models_and_match() -> void:
 	_assert(any_live, "Enabled tracers spawn beams")
 	Localization.set_show_tracers(prev_tr)
 
-	# Verify Player Shadow Body adapts to CT Dog vs T Cat
+	# Team changes must still update the first-person palette.
+	var fp_body: StandardMaterial3D = ProceduralModels.water_gun_mats("fp")["body"]
 	main_node.set_player_team(GameTypes.Team.T)
-	_assert(main_node._player_shadow_rig.get("team", null) == GameTypes.Team.T and main_node._player_shadow_rig["head_group"].find_child("CatEar_L", true, false) != null, "Player shadow body switches to Cat silhouette on T team")
+	_assert(main_node.find_child("PlayerShadowBody", true, false) == null, "Team change creates no shadow body")
+	var cat_color := fp_body.albedo_color
 	main_node.set_player_team(GameTypes.Team.CT)
-	_assert(main_node._player_shadow_rig.get("team", null) == GameTypes.Team.CT and main_node._player_shadow_rig["head_group"].find_child("DogEar_L", true, false) != null, "Player shadow body switches to Dog silhouette on CT team")
+	_assert(fp_body.albedo_color != cat_color, "Changing teams updates first-person colors")
+	_assert(main_node.find_child("PlayerShadowBody", true, false) == null, "Team change creates no shadow body")
 
 	# Verify all 12 faction voice announcer streams loaded (deep CT Dog & high female T Cat)
 	for team_tag in ["ct", "t"]:
@@ -1496,7 +1501,7 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 	# Khói: click chuột khi cầm khói thì gồng lực (giữ để ném xa)
 	main_node.smoke_count = 1
 	main_node.slots[5] = GameTypes.create_weapon_instance("smoke_grenade")
-	main_node.select_slot(6, true)
+	main_node.select_slot(5, true)
 	_assert(main_node.start_grenade_charge("smoke_grenade", "fire") == true, "Smoke bubble can be charged (hold to throw far)")
 	main_node.cancel_grenade_charge()
 
@@ -1541,7 +1546,7 @@ func _test_boss_mode_and_dodge(main_node: FpsGameController) -> void:
 	main_node.step_simulation(0.016)
 	_assert(float(boss["stagger"]) <= 0.0, "Owner has poise: constant fire cannot stagger-lock him")
 	_assert(float(FpsGameController.BOSS_LEVELS[0]["speed"]) > 6.4, "Every owner outruns the player (6.4 m/s)")
-	_assert(float(boss["max_hp"]) >= 15000.0, "Owner is extremely tanky (5x HP)")
+	_assert(is_equal_approx(float(boss["max_hp"]), 10080.0), "Tactical first owner with four bots gets 12% extra HP")
 	var saved_bt: float = main_node._round_buy_timer
 	var saved_pp2: Vector3 = main_node.player_pos
 	main_node._round_buy_timer = 0.0

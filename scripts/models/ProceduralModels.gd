@@ -15,12 +15,6 @@ static var _organic_cache: Dictionary = {}
 static func _get_mats() -> Dictionary:
 	if not _mats.is_empty():
 		return _mats
-	_mats["gunmetal_dark"] = _make_mat(Color("#242930"), 0.36, 0.78)
-	_mats["gunmetal_steel"] = _make_mat(Color("#5d6670"), 0.28, 0.84)
-	_mats["chrome_slide"] = _make_mat(Color("#bfc8d1"), 0.20, 0.90)
-	_mats["polymer_black"] = _make_mat(Color("#1b1e23"), 0.74, 0.12)
-	_mats["wood_walnut"] = _make_mat(Color("#7a4625"), 0.64, 0.05)
-	_mats["awp_olive"] = _make_mat(Color("#475c38"), 0.66, 0.12)
 	var scope_mat := _make_mat(Color("#2299cc"), 0.10, 0.85)
 	scope_mat.emission_enabled = true
 	scope_mat.emission = Color("#0c4a6e")
@@ -28,8 +22,6 @@ static func _get_mats() -> Dictionary:
 	_mats["scope_glass"] = scope_mat
 	_mats["glove"] = _make_mat(Color("#252a32"), 0.82, 0.08)
 	_mats["glove_knuckle"] = _make_mat(Color("#15181d"), 0.68, 0.22)
-	_mats["sleeve"] = _make_mat(Color("#1e334d"), 0.88, 0.03)
-	_mats["skin_shadow"] = _make_mat(Color("#20242a"), 0.90, 0.02)
 
 	# Dynamic First-Person ViewModel team materials (swapped live via apply_viewmodel_team_theme)
 	_mats["fp_sleeve"] = _make_mat(Color("#1e3552"), 0.86, 0.04)
@@ -63,15 +55,6 @@ static func _get_mats() -> Dictionary:
 
 	_mats["he_body"] = _make_mat(Color("#415239"), 0.58, 0.26)
 	_mats["flash_body"] = _make_mat(Color("#9aa4ae"), 0.36, 0.72)
-	_mats["grenade_band"] = _make_mat(Color("#d97706"), 0.42, 0.38)
-	var he_band_unshaded := StandardMaterial3D.new()
-	he_band_unshaded.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	he_band_unshaded.albedo_color = Color("#f59e0b")
-	_mats["he_band_glow"] = he_band_unshaded
-	var flash_band_unshaded := StandardMaterial3D.new()
-	flash_band_unshaded.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flash_band_unshaded.albedo_color = Color("#38bdf8")
-	_mats["flash_band_glow"] = flash_band_unshaded
 
 	# Water Cat Dog: bình nước trong, nước, xương, khô cá, bong bóng, bọt, bình tưới
 	_mats["wg_tank"] = _make_clear(Color("#b3e5fc"), 0.42)
@@ -99,8 +82,6 @@ static func _get_mats() -> Dictionary:
 	# Shared static bot materials
 	_mats["bot_pants_ct"] = _make_mat(Color("#1f2c3d"), 0.84, 0.05)
 	_mats["bot_pants_t"] = _make_mat(Color("#36312d"), 0.86, 0.04)
-	_mats["bot_pants"] = _make_mat(Color("#2d3239"), 0.84, 0.05)
-	_mats["bot_boot"] = _make_mat(Color("#191b1f"), 0.88, 0.08)
 	_mats["bot_helmet"] = _make_mat(Color("#23282e"), 0.46, 0.42)
 	var shadow_mat := StandardMaterial3D.new()
 	shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1269,121 +1250,6 @@ static func _build_species_head(
 		visor_mesh.scale = Vector3(0.88, 0.86, 0.56)
 	return visor_mesh
 
-static func build_player_shadow_body(team: GameTypes.Team = GameTypes.Team.CT) -> Dictionary:
-	var mats := _get_mats()
-	var root := Node3D.new()
-	root.name = "PlayerShadowBody"
-
-	var body_pivot := Node3D.new()
-	body_pivot.name = "BodyPivot"
-	root.add_child(body_pivot)
-
-	var shadow_caster_mat: Material = mats["bot_pants"]
-
-	var leg_l := Node3D.new()
-	leg_l.position = Vector3(-0.132, 0.86, 0.0)
-	var knee_l := _build_articulated_leg(leg_l, shadow_caster_mat, shadow_caster_mat, shadow_caster_mat, shadow_caster_mat, shadow_caster_mat, -1.0)
-	body_pivot.add_child(leg_l)
-
-	var leg_r := Node3D.new()
-	leg_r.position = Vector3(0.132, 0.86, 0.0)
-	var knee_r := _build_articulated_leg(leg_r, shadow_caster_mat, shadow_caster_mat, shadow_caster_mat, shadow_caster_mat, shadow_caster_mat, -1.0)
-	body_pivot.add_child(leg_r)
-
-	# Seamless pelvis & species tail facing -Z (player forward)
-	var pelvis_slices: Array = [
-		[Vector3(0.0, 0.80, 0.0), 0.195, 0.128],
-		[Vector3(0.0, 0.89, 0.0), 0.205, 0.138],
-		[Vector3(0.0, 0.96, 0.0), 0.185, 0.128],
-	]
-	_add_organic_loft(body_pivot, "shadow_pelvis", pelvis_slices, shadow_caster_mat, Vector3.ZERO, Vector3.ZERO, 18)
-	if team == GameTypes.Team.T:
-		_add_spline_tube(body_pivot, "shadow_tail_t", [
-			Vector3(0.0, 0.86, 0.12),
-			Vector3(0.0, 0.78, 0.28),
-			Vector3(0.0, 0.88, 0.44),
-			Vector3(0.0, 1.00, 0.50),
-		], [0.032, 0.028, 0.024, 0.018], shadow_caster_mat, 10, 4)
-	else:
-		_add_spline_tube(body_pivot, "shadow_tail_ct", [
-			Vector3(0.0, 0.86, 0.12),
-			Vector3(0.0, 0.80, 0.28),
-			Vector3(0.0, 0.85, 0.40),
-		], [0.044, 0.038, 0.022], shadow_caster_mat, 10, 4)
-
-	# Torso pivot rotated slightly into bladed FPS gun stance
-	var torso_pivot := Node3D.new()
-	torso_pivot.position = Vector3(0.0, 0.92, 0.0)
-	torso_pivot.rotation.y = -0.26
-	body_pivot.add_child(torso_pivot)
-
-	var torso_slices: Array = [
-		[Vector3(0.0, -0.04, 0.0), 0.188, 0.132],
-		[Vector3(0.0, 0.10, 0.0), 0.178, 0.126],
-		[Vector3(0.0, 0.28, 0.0), 0.220, 0.145],
-		[Vector3(0.0, 0.45, 0.0), 0.242, 0.142],
-		[Vector3(0.0, 0.56, 0.0), 0.125, 0.102],
-		[Vector3(0.0, 0.68, 0.0), 0.082, 0.082],
-	]
-	_add_organic_loft(torso_pivot, "shadow_torso", torso_slices, shadow_caster_mat, Vector3.ZERO, Vector3.ZERO, 18)
-
-	var head_group := Node3D.new()
-	head_group.position = Vector3(0.0, 0.72, 0.0)
-	head_group.rotation.y = 0.26
-	_build_species_head(head_group, team, shadow_caster_mat, shadow_caster_mat, mats, -1.0)
-	torso_pivot.add_child(head_group)
-
-	# Seamless continuous tactical arms holding rifle forward (-Z in player space)
-	var arm_r := Node3D.new()
-	arm_r.position = Vector3(0.0, 0.44, -0.02)
-	arm_r.rotation.y = 0.26
-	_add_spline_tube(arm_r, "shadow_arm_r", [
-		Vector3(0.21, 0.01, 0.04),
-		Vector3(0.26, -0.15, -0.12),
-		Vector3(0.12, -0.10, -0.32),
-	], [0.080, 0.058, 0.044], shadow_caster_mat, 12, 4)
-	var gun_shadow := Node3D.new()
-	gun_shadow.name = "GunShadow"
-	_add_rbox(gun_shadow, 0.058, 0.086, 0.56, Vector3(0.11, -0.02, -0.44), shadow_caster_mat, Vector3.ZERO, 0.35)
-	_add_cyl(gun_shadow, 0.016, 0.018, 0.44, Vector3(0.11, 0.0, -0.84), shadow_caster_mat, PI * 0.5, 10)
-	arm_r.add_child(gun_shadow)
-	torso_pivot.add_child(arm_r)
-
-	var arm_l := Node3D.new()
-	arm_l.position = Vector3(0.0, 0.0, 0.0)
-	_add_spline_tube(arm_l, "shadow_arm_l", [
-		Vector3(-0.21, 0.01, -0.02),
-		Vector3(-0.19, -0.17, -0.30),
-		Vector3(0.09, -0.06, -0.58),
-	], [0.080, 0.058, 0.044], shadow_caster_mat, 12, 4)
-	arm_r.add_child(arm_l)
-
-	# Cast real directional sun shadow ONLY — invisible to first-person camera!
-	_set_shadow_mode(body_pivot, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
-
-	var contact_shadow := MeshInstance3D.new()
-	contact_shadow.mesh = _get_cyl_mesh(0.52, 0.52, 0.01, 16)
-	contact_shadow.material_override = mats["bot_shadow"]
-	contact_shadow.position = Vector3(0.0, 0.015, 0.0)
-	contact_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(contact_shadow)
-
-	return {
-		"root": root,
-		"body_pivot": body_pivot,
-		"torso_pivot": torso_pivot,
-		"head_group": head_group,
-		"leg_l": leg_l,
-		"leg_r": leg_r,
-		"knee_l": knee_l,
-		"knee_r": knee_r,
-		"arm_r": arm_r,
-		"arm_l": arm_l,
-		"gun_shadow": gun_shadow,
-		"contact_shadow": contact_shadow,
-		"team": team,
-	}
-
 ## Bình tưới khổng lồ (thay cho C4). Giữ các key "led", "led_mat", "ring" để logic nhấp nháy cũ vẫn chạy.
 ## Trạm nạp đạn (map Bắn Chủ): thùng đạn xanh có nắp, dây đai, 3 viên đạn trên nắp và vòng sáng dưới đất.
 static func build_ammo_station() -> Dictionary:
@@ -1948,19 +1814,21 @@ static func build_gun_visual(parent: Node3D, weapon_id: String, m: Dictionary) -
 		return built
 	var model: Node3D = scene.instantiate()
 	var muzzle := Vector3(0.0, 0.010, -0.65)
-	var slide: Node3D = null
+	var marker := model.find_child("MuzzlePoint", true, false) as Node3D
+	if marker:
+		muzzle = marker.position
+		var ancestor := marker.get_parent() as Node3D
+		while ancestor and ancestor != model:
+			muzzle = ancestor.transform * muzzle
+			ancestor = ancestor.get_parent() as Node3D
+		marker.free()
+	var slide := model.find_child("Slide", true, false) as Node3D
 	for child in model.get_children():
-		model.remove_child(child)
-		if child.name == "MuzzlePoint":
-			muzzle = (child as Node3D).position
-			child.free()
-			continue
 		child.owner = null
-		for d in child.find_children("*", "", true, false):
-			d.owner = null
+		for descendant in child.find_children("*", "", true, false):
+			descendant.owner = null
+		model.remove_child(child)
 		parent.add_child(child)
-		if child.name == "Slide":
-			slide = child
 	model.free()
 	for n in parent.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n
